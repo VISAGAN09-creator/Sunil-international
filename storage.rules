@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
+    function validImageUpload() {
+      return request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+    }
+    function publishedGalleryImage(itemId, assetId) {
+      let item = firestore.get(/databases/(default)/documents/gallery/$(itemId));
+      return item.data.isPublished == true
+        && item.data.storagePath == 'website/gallery/' + itemId + '/' + assetId;
+    }
+    function publishedPageImage(slug, sectionId, assetId) {
+      let page = firestore.get(/databases/(default)/documents/pages/$(slug));
+      let section = firestore.get(/databases/(default)/documents/pages/$(slug)/sections/$(sectionId));
+      return page.data.isPublished == true && section.data.isPublished == true
+        && section.data.content.imageStoragePath == 'website/pages/' + slug + '/' + sectionId + '/' + assetId;
+    }
+
+    match /website/gallery/{itemId}/{assetId} {
+      allow read: if isAdmin() || publishedGalleryImage(itemId, assetId);
+      allow write: if isAdmin() && (request.resource == null || validImageUpload());
+    }
+    match /website/pages/{slug}/{sectionId}/{assetId} {
+      allow read: if isAdmin() || publishedPageImage(slug, sectionId, assetId);
+      allow write: if isAdmin() && (request.resource == null || validImageUpload());
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

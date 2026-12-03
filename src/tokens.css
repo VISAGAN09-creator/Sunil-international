@@ -1,0 +1,30 @@
+/* Sunil International: blue and white, drawn from the supplied logo. */
+:root {
+  color-scheme: light;
+  --p-bg: #ffffff;
+  --p-surface: #f1f7fc;
+  --p-ink: #172b3f;
+  --p-muted: #536b80;
+  --p-accent: #0d5da6;
+  --p-accent-ink: #ffffff;
+  --p-action: #0d5da6;
+  --p-action-ink: #ffffff;
+  --p-inv-bg: #172b3f;
+  --p-inv-surface: #25384b;
+  --p-inv-ink: #ffffff;
+  --p-inv-muted: #cfdae4;
+  --p-inv-accent: #b8d9f1;
+  --p-inv-accent-ink: #102f4b;
+  --p-inv-action: #ffffff;
+  --p-inv-action-ink: #172b3f;
+
+  --color-rule: #d9e4ed;
+  --color-rule-2: #e7eef4;
+  --color-focus: #0d5da6;
+  --font-display: "Work Sans", system-ui, sans-serif;
+  --font-text: var(--font-display);
+  --font-body: var(--font-display);
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.038em;
+}

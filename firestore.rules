@@ -1,0 +1,179 @@
+rules_version = '2';
+
+// Published documents never contain drafts. Draft collections are administrator-only.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
+    function shortText(value, max) { return value is string && value.size() <= max; }
+    function safeUrl(value) { return value is string && (value.matches('^/[^/].*') || value.matches('^https://[^\\s]+$')); }
+
+    function validPageFields(data) {
+      return data is map
+        && data.keys().hasOnly(['pageTitle', 'pageDescription', 'metaTitle', 'metaDescription'])
+        && data.keys().hasAll(['pageTitle', 'pageDescription', 'metaTitle', 'metaDescription'])
+        && shortText(data.pageTitle, 120) && shortText(data.pageDescription, 500)
+        && shortText(data.metaTitle, 160) && shortText(data.metaDescription, 320);
+    }
+    function validPublishedPage(data, slug) {
+      return data.keys().hasOnly(['slug', 'pageTitle', 'pageDescription', 'metaTitle', 'metaDescription', 'isPublished', 'updatedAt'])
+        && data.slug == slug
+        && shortText(data.pageTitle, 120) && shortText(data.pageDescription, 500)
+        && shortText(data.metaTitle, 160) && shortText(data.metaDescription, 320)
+        && data.isPublished == true && data.updatedAt == request.time;
+    }
+    function validPageDraft(data, slug) {
+      return data.keys().hasOnly(['slug', 'draft', 'isPublished', 'updatedAt'])
+        && data.slug == slug && validPageFields(data.draft)
+        && data.isPublished is bool && data.updatedAt == request.time;
+    }
+    function validSectionData(data) {
+      return data is map
+        && data.keys().hasOnly(['order', 'heading', 'subheading', 'description', 'imageUrl', 'imageStoragePath', 'altText', 'imageSide', 'primaryButtonText', 'primaryButtonUrl', 'secondaryButtonText', 'secondaryButtonUrl', 'buttonText', 'buttonUrl', 'items'])
+        && data.order is int && data.order >= 0 && data.order <= 500
+        && (!('heading' in data) || shortText(data.heading, 160))
+        && (!('subheading' in data) || shortText(data.subheading, 500))
+        && (!('description' in data) || shortText(data.description, 5000))
+        && (!('imageUrl' in data) || safeUrl(data.imageUrl))
+        && (!('imageStoragePath' in data) || shortText(data.imageStoragePath, 400))
+        && (!('altText' in data) || shortText(data.altText, 250))
+        && (!('imageSide' in data) || data.imageSide in ['left', 'right'])
+        && (!('primaryButtonText' in data) || shortText(data.primaryButtonText, 80))
+        && (!('primaryButtonUrl' in data) || safeUrl(data.primaryButtonUrl))
+        && (!('secondaryButtonText' in data) || shortText(data.secondaryButtonText, 80))
+        && (!('secondaryButtonUrl' in data) || safeUrl(data.secondaryButtonUrl))
+        && (!('buttonText' in data) || shortText(data.buttonText, 80))
+        && (!('buttonUrl' in data) || safeUrl(data.buttonUrl))
+        && (!('items' in data) || (data.items is list && data.items.size() <= 30));
+    }
+    function validPublishedSection(data) {
+      return data.keys().hasOnly(['type', 'content', 'isPublished', 'publishedOrder', 'updatedAt'])
+        && data.type in ['hero', 'textImage', 'imageGallery', 'featureCards', 'statistics', 'visionMission', 'whyChooseUs', 'callToAction', 'contactInformation', 'customContent']
+        && validSectionData(data.content)
+        && data.isPublished == true && data.publishedOrder is int
+        && data.publishedOrder >= 0 && data.publishedOrder <= 500
+        && data.updatedAt == request.time;
+    }
+    function validSectionDraft(data) {
+      return data.keys().hasOnly(['type', 'draft', 'order', 'publish', 'updatedAt'])
+        && data.type in ['hero', 'textImage', 'imageGallery', 'featureCards', 'statistics', 'visionMission', 'whyChooseUs', 'callToAction', 'contactInformation', 'customContent']
+        && validSectionData(data.draft) && data.order is int
+        && data.order >= 0 && data.order <= 500
+        && (!('publish' in data) || data.publish is bool) && data.updatedAt == request.time;
+    }
+    function validSettingsFields(data) {
+      return data.keys().hasOnly(['companyName', 'companyDescription', 'phone', 'secondaryPhone', 'email', 'address', 'mapUrl', 'socialLinks', 'footerText', 'isPublished', 'updatedAt'])
+        && data.keys().hasAll(['companyName', 'phone', 'secondaryPhone', 'email', 'mapUrl', 'socialLinks', 'footerText', 'isPublished', 'updatedAt'])
+        && shortText(data.companyName, 120) && shortText(data.companyDescription, 1000)
+        && shortText(data.phone, 40) && shortText(data.secondaryPhone, 40)
+        && data.email is string && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && shortText(data.address, 240) && data.mapUrl.matches('^https://[^\\s]+$')
+        && data.socialLinks is map && data.socialLinks.keys().hasOnly(['facebook', 'instagram', 'linkedin', 'other'])
+        && shortText(data.footerText, 1000) && data.isPublished == true && data.updatedAt == request.time;
+    }
+    function validSettingsDraft(data) {
+      return data.keys().hasOnly(['draft', 'updatedAt'])
+        && data.draft is map
+        && data.draft.keys().hasOnly(['companyName', 'companyDescription', 'phone', 'secondaryPhone', 'email', 'address', 'mapUrl', 'socialLinks', 'footerText'])
+        && data.draft.keys().hasAll(['companyName', 'phone', 'secondaryPhone', 'email', 'mapUrl', 'socialLinks', 'footerText'])
+        && shortText(data.draft.companyName, 120) && shortText(data.draft.companyDescription, 1000)
+        && shortText(data.draft.phone, 40) && shortText(data.draft.secondaryPhone, 40)
+        && data.draft.email is string && data.draft.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && shortText(data.draft.address, 240) && data.draft.mapUrl.matches('^https://[^\\s]+$')
+        && data.draft.socialLinks is map && data.draft.socialLinks.keys().hasOnly(['facebook', 'instagram', 'linkedin', 'other'])
+        && shortText(data.draft.footerText, 1000) && data.updatedAt == request.time;
+    }
+    function validGalleryFields(data, galleryId) {
+      return data is map
+        && data.keys().hasOnly(['title', 'description', 'altText', 'category', 'imageUrl', 'storagePath', 'order'])
+        && data.keys().hasAll(['title', 'description', 'altText', 'category', 'imageUrl', 'storagePath', 'order'])
+        && shortText(data.title, 160) && shortText(data.description, 1000)
+        && data.altText is string && data.altText.size() > 0 && data.altText.size() <= 250
+        && data.category in ['Warehouse Exterior & Premises', 'Covered Warehouse Facilities', 'Open Yard Storage', 'Forklift & Material Handling', 'Container De-stuffing Operations', 'Cargo Loading & Unloading', 'Bulk Cargo Handling', 'Warehouse Team & Operations', 'Warehouse Exterior', 'Warehouse Interior', 'Storage Facilities', 'Infrastructure', 'Operations']
+        && data.imageUrl.matches('^https://[^\\s]+$')
+        && data.storagePath.matches('^website/gallery/' + galleryId + '/[A-Za-z0-9-]+$')
+        && data.order is int && data.order >= 0 && data.order <= 100000;
+    }
+    function validPublishedGallery(data, galleryId) {
+      return data.keys().hasOnly(['title', 'description', 'altText', 'category', 'storagePath', 'displayOrder', 'isPublished', 'updatedAt'])
+        && data.keys().hasAll(['title', 'description', 'altText', 'category', 'storagePath', 'displayOrder', 'isPublished', 'updatedAt'])
+        && shortText(data.title, 160) && shortText(data.description, 1000)
+        && data.altText is string && data.altText.size() > 0 && data.altText.size() <= 250
+        && data.category in ['Warehouse Exterior & Premises', 'Covered Warehouse Facilities', 'Open Yard Storage', 'Forklift & Material Handling', 'Container De-stuffing Operations', 'Cargo Loading & Unloading', 'Bulk Cargo Handling', 'Warehouse Team & Operations', 'Warehouse Exterior', 'Warehouse Interior', 'Storage Facilities', 'Infrastructure', 'Operations']
+        && data.storagePath.matches('^website/gallery/' + galleryId + '/[A-Za-z0-9-]+$')
+        && data.isPublished == true && data.displayOrder is int && data.displayOrder >= 0
+        && data.displayOrder <= 100000 && data.updatedAt == request.time;
+    }
+    function validGalleryDraft(data, galleryId) {
+      return data.keys().hasOnly(['draft', 'draftOrder', 'updatedAt'])
+        && validGalleryFields(data.draft, galleryId)
+        && data.draftOrder is int && data.draftOrder >= 0
+        && data.draftOrder <= 100000 && data.updatedAt == request.time;
+    }
+    function validEnquiry(data) {
+      return data.keys().hasOnly(['name', 'phone', 'email', 'companyName', 'goodsType', 'storageDuration', 'requiredSpace', 'message', 'status', 'createdAt'])
+        && data.keys().hasAll(['name', 'phone', 'email', 'companyName', 'goodsType', 'storageDuration', 'requiredSpace', 'message', 'status', 'createdAt'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && shortText(data.phone, 40)
+        && data.email is string && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && shortText(data.companyName, 160)
+        && data.goodsType is string && data.goodsType.size() > 0 && data.goodsType.size() <= 500
+        && data.storageDuration is string && data.storageDuration.size() > 0 && data.storageDuration.size() <= 200
+        && data.requiredSpace is string && data.requiredSpace.size() > 0 && data.requiredSpace.size() <= 200
+        && shortText(data.message, 5000) && data.status == 'pending' && data.createdAt == request.time;
+    }
+
+    match /pages/{slug} {
+      allow get: if isAdmin() || (resource.data.isPublished == true && resource.data.keys().hasOnly(['slug', 'pageTitle', 'pageDescription', 'metaTitle', 'metaDescription', 'isPublished', 'updatedAt']));
+      allow list: if isAdmin() || (request.query.limit <= 50 && resource.data.isPublished == true && resource.data.keys().hasOnly(['slug', 'pageTitle', 'pageDescription', 'metaTitle', 'metaDescription', 'isPublished', 'updatedAt']));
+      allow create, update: if isAdmin() && validPublishedPage(request.resource.data, slug);
+      allow delete: if isAdmin();
+      match /sections/{sectionId} {
+        function parentPublished() { return get(/databases/$(database)/documents/pages/$(slug)).data.isPublished == true; }
+        allow get: if isAdmin() || (parentPublished() && resource.data.isPublished == true && resource.data.keys().hasOnly(['type', 'content', 'isPublished', 'publishedOrder', 'updatedAt']));
+        allow list: if isAdmin() || (request.query.limit <= 450 && parentPublished() && resource.data.isPublished == true && resource.data.keys().hasOnly(['type', 'content', 'isPublished', 'publishedOrder', 'updatedAt']));
+        allow create, update: if isAdmin() && validPublishedSection(request.resource.data);
+        allow delete: if isAdmin();
+      }
+    }
+    match /pageDrafts/{slug} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && validPageDraft(request.resource.data, slug);
+      allow delete: if isAdmin();
+      match /sections/{sectionId} {
+        allow read: if isAdmin();
+        allow create, update: if isAdmin() && validSectionDraft(request.resource.data);
+        allow delete: if isAdmin();
+      }
+    }
+    match /gallery/{galleryId} {
+      allow get: if isAdmin() || (resource.data.isPublished == true && resource.data.keys().hasOnly(['title', 'description', 'altText', 'category', 'storagePath', 'displayOrder', 'isPublished', 'updatedAt']));
+      allow list: if isAdmin() || (request.query.limit <= 24 && resource.data.isPublished == true && resource.data.keys().hasOnly(['title', 'description', 'altText', 'category', 'storagePath', 'displayOrder', 'isPublished', 'updatedAt']));
+      allow create, update: if isAdmin() && validPublishedGallery(request.resource.data, galleryId);
+      allow delete: if isAdmin();
+    }
+    match /galleryDrafts/{galleryId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && validGalleryDraft(request.resource.data, galleryId);
+      allow delete: if isAdmin();
+    }
+    match /siteSettings/general {
+      allow get: if isAdmin() || (resource.data.isPublished == true && resource.data.keys().hasOnly(['companyName', 'companyDescription', 'phone', 'secondaryPhone', 'email', 'address', 'mapUrl', 'socialLinks', 'footerText', 'isPublished', 'updatedAt']));
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && validSettingsFields(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    match /siteSettingsDraft/general {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && validSettingsDraft(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    match /enquiries/{enquiryId} {
+      allow create: if validEnquiry(request.resource.data);
+      allow get, list, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['pending', 'contacted', 'resolved']
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}

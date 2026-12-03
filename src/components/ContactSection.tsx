@@ -1,0 +1,188 @@
+import { useState, type FormEvent } from "react";
+import { csvRow } from "@/lib/csv";
+import { firebaseConfigured } from "@/lib/firebase";
+import { submitEnquiry } from "@/lib/cms";
+
+interface FormData {
+  fullName: string;
+  companyName: string;
+  phone: string;
+  email: string;
+  goodsType: string;
+  storageDuration: string;
+  requiredSpace: string;
+  message: string;
+}
+
+const initialForm: FormData = {
+  fullName: "",
+  companyName: "",
+  phone: "",
+  email: "",
+  goodsType: "",
+  storageDuration: "",
+  requiredSpace: "",
+  message: "",
+};
+
+const headers = "Full Name,Company Name,Phone,Email,Type of Goods,Storage Duration,Required Space,Message";
+const storageKey = "lory_inquiries";
+
+const ContactSection = () => {
+  const [form, setForm] = useState<FormData>(initialForm);
+  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [statusMessage, setStatusMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasSaved, setHasSaved] = useState(() => Boolean(localStorage.getItem(storageKey)));
+  const endpoint = import.meta.env.VITE_ENQUIRY_ENDPOINT?.trim();
+
+  const handleChange = (field: keyof FormData, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    const nextErrors: Partial<Record<keyof FormData, string>> = {};
+    if (!form.fullName.trim()) nextErrors.fullName = "Enter your name.";
+    if (!form.companyName.trim()) nextErrors.companyName = "Enter your company name.";
+    if (!/^\+?[0-9\s().-]{8,20}$/.test(form.phone.trim()) || form.phone.replace(/\D/g, "").length < 10 || form.phone.replace(/\D/g, "").length > 15) nextErrors.phone = "Enter a valid mobile number with 10 to 15 digits.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) nextErrors.email = "Enter a valid email address.";
+    if (!form.goodsType.trim()) nextErrors.goodsType = "Describe the goods you need to store.";
+    if (!form.storageDuration.trim()) nextErrors.storageDuration = "Enter the expected storage period.";
+    if (!Number.isInteger(Number(form.requiredSpace)) || Number(form.requiredSpace) <= 0) nextErrors.requiredSpace = "Enter a positive whole number of square feet.";
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) {
+      setStatusMessage(`Please check ${Object.keys(nextErrors).length} highlighted field${Object.keys(nextErrors).length === 1 ? "" : "s"}.`);
+      const firstError = Object.keys(nextErrors)[0];
+      document.getElementById(firstError)?.focus();
+      return;
+    }
+
+    if (firebaseConfigured) {
+      setIsSubmitting(true);
+      setStatusMessage("Sending enquiry...");
+      try {
+        await submitEnquiry({ ...form, name: form.fullName });
+        setForm(initialForm);
+        setStatusMessage("Your enquiry has been sent.");
+      } catch {
+        setStatusMessage("The enquiry could not be sent. Your details are still in the form; please try again.");
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    if (endpoint) {
+      setIsSubmitting(true);
+      setStatusMessage("Sending enquiry...");
+      try {
+        const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...form, fullName: form.fullName.trim(), email: form.email.trim() }) });
+        if (!response.ok) throw new Error(`Enquiry request failed: ${response.status}`);
+        setForm(initialForm); setStatusMessage("Your enquiry has been sent.");
+      } catch { setStatusMessage("The enquiry could not be sent. Your details are still in the form; please try again."); }
+      finally { setIsSubmitting(false); }
+      return;
+    }
+
+    try {
+      // Keep the legacy eight-column CSV shape so existing browser-local enquiries remain readable.
+      const values = [form.fullName.trim(), form.companyName.trim(), form.phone.trim(), form.email.trim(), form.goodsType.trim(), form.storageDuration.trim(), form.requiredSpace.trim(), form.message.trim()];
+      const existing = localStorage.getItem(storageKey);
+      const updated = existing ? `${existing.trimEnd()}\n${csvRow(values)}` : `${headers}\n${csvRow(values)}`;
+      localStorage.setItem(storageKey, updated);
+      setHasSaved(true);
+      setStatusMessage("Saved in this browser only. The enquiry has not been sent to Sunil International.");
+    } catch {
+      setStatusMessage("This browser could not save the enquiry. No information was sent.");
+    }
+  };
+
+  const downloadCSV = () => {
+    const csv = localStorage.getItem(storageKey);
+    if (!csv) return;
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "sunil-international-enquiries.csv";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  return (
+    <section className="section contact-section" id="contact" aria-labelledby="contact-h">
+      <div className="wrap grid grid--top contact-layout">
+        <div className="contact-intro span-4">
+          <div className="section-head">
+            <h2 id="contact-h">Enquire about storage</h2>
+            <p>Looking for reliable warehouse space in Chennai? Share your cargo, space and expected storage duration to request a quotation.</p>
+          </div>
+          <p className="contact-prompt">The team can review your requirements and discuss available options.</p>
+        </div>
+        <div className="contact-form-wrap span-7 start-6">
+          <form className="form enquiry-form" method="post" data-endpoint="" onSubmit={handleSubmit} noValidate>
+            <div className="field">
+              <label htmlFor="fullName">Name</label>
+              <input id="fullName" name="fullName" type="text" autoComplete="name" required value={form.fullName} onChange={(e) => handleChange("fullName", e.target.value)} aria-invalid={Boolean(errors.fullName)} aria-describedby="fullName-err" />
+              <p className="field__error" id="fullName-err" hidden={!errors.fullName}>{errors.fullName}</p>
+            </div>
+            <div className="field">
+              <label htmlFor="companyName">Company name</label>
+              <input id="companyName" name="companyName" type="text" autoComplete="organization" required value={form.companyName} onChange={(e) => handleChange("companyName", e.target.value)} aria-invalid={Boolean(errors.companyName)} aria-describedby="companyName-err" />
+              <p className="field__error" id="companyName-err" hidden={!errors.companyName}>{errors.companyName}</p>
+            </div>
+            <div className="field">
+              <label htmlFor="phone">Mobile number</label>
+              <input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" required value={form.phone} onChange={(e) => handleChange("phone", e.target.value)} aria-invalid={Boolean(errors.phone)} aria-describedby="phone-err" />
+              <p className="field__error" id="phone-err" hidden={!errors.phone}>{errors.phone}</p>
+            </div>
+            <div className="field">
+              <label htmlFor="email">Email address</label>
+              <input id="email" name="email" type="email" autoComplete="email" required value={form.email} onChange={(e) => handleChange("email", e.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby="email-err" />
+              <p className="field__error" id="email-err" hidden={!errors.email}>{errors.email}</p>
+            </div>
+            <div className="field field--full">
+              <label htmlFor="goodsType">Type of cargo</label>
+              <input id="goodsType" name="goodsType" type="text" required value={form.goodsType} onChange={(e) => handleChange("goodsType", e.target.value)} aria-invalid={Boolean(errors.goodsType)} aria-describedby="goodsType-err" />
+              <p className="field__error" id="goodsType-err" hidden={!errors.goodsType}>{errors.goodsType}</p>
+            </div>
+            <div className="field">
+              <label htmlFor="storageDuration">Expected storage duration</label>
+              <input id="storageDuration" name="storageDuration" type="text" required value={form.storageDuration} onChange={(e) => handleChange("storageDuration", e.target.value)} aria-invalid={Boolean(errors.storageDuration)} aria-describedby="storageDuration-err" />
+              <p className="field__error" id="storageDuration-err" hidden={!errors.storageDuration}>{errors.storageDuration}</p>
+            </div>
+            <div className="field">
+              <label htmlFor="requiredSpace">Required warehouse space (sq. ft.)</label>
+              <input id="requiredSpace" name="requiredSpace" type="number" min="1" step="1" inputMode="numeric" required value={form.requiredSpace} onChange={(e) => handleChange("requiredSpace", e.target.value)} aria-invalid={Boolean(errors.requiredSpace)} aria-describedby="requiredSpace-err" />
+              <p className="field__error" id="requiredSpace-err" hidden={!errors.requiredSpace}>{errors.requiredSpace}</p>
+            </div>
+            <div className="field field--full">
+              <label htmlFor="message">Additional message</label>
+              <textarea id="message" name="message" rows={3} value={form.message} onChange={(e) => handleChange("message", e.target.value)} />
+            </div>
+            <p className="form__note field--full">
+              {firebaseConfigured
+                ? "Your enquiry will be sent securely to Sunil International."
+                : endpoint
+                ? "Your enquiry will be sent to Sunil International when you submit this form."
+                : "Until an enquiry endpoint is connected, entries stay in this browser and are not sent."}
+            </p>
+            <div className="btn-row field--wide">
+              <button className="btn btn--primary" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Submitting enquiry…" : "Submit Your Enquiry"}
+              </button>
+              {hasSaved && <button className="btn btn--secondary" type="button" onClick={downloadCSV}>Download CSV</button>}
+            </div>
+            <p className="form__status field--full" data-form-status role="status" aria-live="polite">{statusMessage}</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default ContactSection;
