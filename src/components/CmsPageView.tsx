@@ -32,11 +32,11 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
       ? "Clear-span covered warehouse bay with painted floor markings at Sunil International, Chennai"
       : (data.altText ?? "");
     const defaultHeroTitle = "Welcome to Sunil International";
-    const heroHeading = isHome && (!data.heading || data.heading === defaultHeroTitle) && page.pageTitle && page.pageTitle !== defaultHeroTitle
-      ? page.pageTitle
+    const heroHeading = isHome && (!data.heading || data.heading === defaultHeroTitle)
+      ? page.pageTitle && page.pageTitle !== defaultHeroTitle ? page.pageTitle : "Warehousing & cargo handling in Chennai"
       : data.heading;
-    const heroSubheading = isHome && (!data.subheading || data.subheading === defaultHeroTitle) && page.pageDescription && page.pageDescription !== defaultHeroTitle
-      ? page.pageDescription
+    const heroSubheading = isHome && (!data.subheading || data.subheading === defaultHeroTitle)
+      ? page.pageDescription && page.pageDescription !== defaultHeroTitle ? page.pageDescription : "Covered warehouse space and cargo-handling support in Puzhal and Manali."
       : data.subheading;
     const slides = resolveHeroSlides(data.items, heroImage, heroAlt, data.imageStoragePath);
     return (
@@ -44,9 +44,9 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
         heading={heroHeading}
         subheading={heroSubheading}
         description={data.description}
-        primaryButtonText={data.primaryButtonText}
+        primaryButtonText={isHome && data.primaryButtonText === "Explore Our Facilities" ? "Explore our facilities" : data.primaryButtonText}
         primaryButtonUrl={data.primaryButtonUrl}
-        secondaryButtonText={data.secondaryButtonText}
+        secondaryButtonText={isHome && data.secondaryButtonText === "Request a Warehouse Quotation" ? "Request a quotation" : data.secondaryButtonText}
         secondaryButtonUrl={data.secondaryButtonUrl}
         slides={slides}
         headingId={`cms-${section.id}`}

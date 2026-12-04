@@ -49,7 +49,7 @@ const SiteLayout = () => {
   return (
     <>
       <Navbar />
-      <main id="main-content"><Outlet /></main>
+      <main id="main-content" className={pathname === "/" ? "home-page" : undefined}><Outlet /></main>
       <Footer />
       <WhatsAppButton />
       {createPortal(
