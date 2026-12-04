@@ -1,0 +1,189 @@
+/* Hero-scoped tagline-reveal styles (all selectors namespaced under .hero-reveal) */
+.hero-reveal {
+  --hero-reveal-ink: #ffffff;
+  --hero-reveal-fresh: #9aa6b5;
+  --hero-reveal-steel: #7ba0be;
+  --hero-reveal-peach: #e8b496;
+  --hero-reveal-detail: #ffffff;
+  --hero-reveal-ghost: #252b3b;
+  --hero-reveal-pop-ms: 200ms;
+  --hero-reveal-fade-ms: 220ms;
+  --hero-reveal-collapse-ms: 180ms;
+}
+
+/* Keep hero headline & CTAs immediately visible at t=0 without waiting on a parent fade-in */
+.hero-reveal.hero-banner__content[data-reveal] {
+  animation: none;
+}
+
+.hero-reveal.hero-banner__content[data-reveal] .hero-reveal__heading {
+  width: 100%;
+  max-width: min(22ch, 100%);
+  animation: none;
+}
+
+.hero-reveal.hero-banner__content[data-reveal] .btn-row.hero-banner__actions {
+  animation: none;
+}
+
+.hero-reveal__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.26em;
+  row-gap: 0.08em;
+  min-height: 1.12em;
+}
+
+.hero-reveal__word {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.hero-reveal__char {
+  display: inline;
+  color: var(--hero-reveal-ink);
+  transition: color 140ms ease;
+}
+
+.hero-reveal__char.is-fresh {
+  color: var(--hero-reveal-fresh);
+}
+
+.hero-reveal__icons {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  max-width: 100%;
+  line-height: 1;
+  transition: margin-left var(--hero-reveal-collapse-ms) ease;
+}
+
+.hero-reveal__icons.is-closing {
+  margin-left: -0.26em;
+}
+
+.hero-reveal__icons.is-done {
+  display: none;
+}
+
+.hero-reveal__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: clamp(19px, 0.48em, 30px);
+  height: clamp(19px, 0.48em, 30px);
+  margin-right: clamp(5px, 0.14em, 11px);
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: center;
+  overflow: hidden;
+  transition:
+    opacity var(--hero-reveal-fade-ms) ease,
+    width var(--hero-reveal-collapse-ms) ease,
+    margin-right var(--hero-reveal-collapse-ms) ease;
+}
+
+.hero-reveal__icon:last-child {
+  margin-right: 0;
+}
+
+.hero-reveal__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  flex: none;
+  shape-rendering: crispEdges;
+}
+
+.hero-reveal__px-steel {
+  fill: var(--hero-reveal-steel);
+  transition: fill 120ms steps(2, end);
+}
+
+.hero-reveal__px-peach {
+  fill: var(--hero-reveal-peach);
+  transition: fill 120ms steps(2, end);
+}
+
+.hero-reveal__px-detail {
+  fill: var(--hero-reveal-detail);
+  transition: fill 120ms steps(2, end);
+}
+
+.hero-reveal__icon.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  animation: hero-reveal-pop var(--hero-reveal-pop-ms) steps(3, end) forwards;
+}
+
+.hero-reveal__icon.is-ghost {
+  opacity: 0.72;
+  transform: scale(1);
+  animation: none;
+}
+
+.hero-reveal__icon.is-ghost .hero-reveal__px-steel,
+.hero-reveal__icon.is-ghost .hero-reveal__px-peach,
+.hero-reveal__icon.is-ghost .hero-reveal__px-detail {
+  fill: var(--hero-reveal-ghost);
+}
+
+.hero-reveal__icon.is-gone {
+  opacity: 0;
+  transform: scale(1);
+  animation: none;
+}
+
+.hero-reveal__icon.is-gone .hero-reveal__px-steel,
+.hero-reveal__icon.is-gone .hero-reveal__px-peach,
+.hero-reveal__icon.is-gone .hero-reveal__px-detail {
+  fill: var(--hero-reveal-ghost);
+}
+
+.hero-reveal__icon.is-collapsed {
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes hero-reveal-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 39.9375rem) {
+  .hero-reveal.hero-banner__content[data-reveal] .hero-reveal__heading {
+    max-width: 100%;
+  }
+
+  .hero-reveal__icon {
+    width: clamp(18px, 0.56em, 24px);
+    height: clamp(18px, 0.56em, 24px);
+    margin-right: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal__icon,
+  .hero-reveal__icons {
+    display: none;
+  }
+
+  .hero-reveal__char,
+  .hero-reveal__char.is-fresh {
+    color: var(--hero-reveal-ink);
+    transition: none;
+  }
+}

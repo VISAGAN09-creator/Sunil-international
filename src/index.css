@@ -689,7 +689,7 @@ body:has(main.home-page) .nav__link { transition: color 220ms ease, transform 22
 body:has(main.home-page) .nav__link:hover { transform: translateY(-1px); }
 .home-page > .hero.hero--banner { min-height: clamp(570px, 78svh, 760px); justify-content: flex-start; }
 .home-page .hero-banner__scrim {
-  background: linear-gradient(90deg, rgb(5 22 39 / 68%), rgb(8 34 57 / 35%) 68%, rgb(5 22 39 / 50%));
+  background: linear-gradient(180deg, rgb(9 32 54 / 45%), rgb(9 32 54 / 35%) 34%, rgb(9 32 54 / 60%) 100%);
 }
 .home-page .hero-banner__slides::after {
   content: "";
@@ -700,76 +700,68 @@ body:has(main.home-page) .nav__link:hover { transform: translateY(-1px); }
   width: min(56vw, 720px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(66 172 235 / 35%), rgb(35 118 189 / 12%) 42%, transparent 70%);
+  background: radial-gradient(circle, rgb(37 99 235 / 28%), rgb(35 118 189 / 10%) 42%, transparent 70%);
   filter: blur(18px);
   pointer-events: none;
   animation: home-ambient 18s ease-in-out infinite alternate;
 }
 .home-page .hero-banner__content {
   position: relative;
-  max-width: 660px;
-  margin-left: clamp(0px, 4vw, 62px);
-  padding: clamp(26px, 4vw, 48px);
-  justify-items: start;
-  text-align: left;
-  color: #f8fbff;
-  background: linear-gradient(135deg, rgb(235 246 255 / 30%), rgb(174 213 242 / 14%));
-  border: 1px solid rgb(255 255 255 / 48%);
-  border-radius: 22px;
-  box-shadow: 0 22px 70px rgb(3 17 31 / 34%), inset 0 1px rgb(255 255 255 / 68%), inset 0 -1px rgb(255 255 255 / 16%);
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  animation: home-glass-enter 900ms cubic-bezier(.2,.8,.2,1) both;
-}
-.home-page .hero-banner__content::before {
-  content: "SUNIL INTERNATIONAL  /  PUBLIC WAREHOUSE";
-  padding: 6px 10px;
-  border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: 999px;
-  background: rgb(224 241 255 / 16%);
-  color: #f1f8ff;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .08em;
-  box-shadow: inset 0 1px rgb(255 255 255 / 52%);
-  animation: home-glass-enter 700ms 100ms both;
+  max-width: 900px;
+  margin-inline: auto;
+  padding: 0 clamp(12px, 2vw, 28px);
+  justify-items: center;
+  text-align: center;
+  color: #ffffff;
+  animation: home-hero-enter 900ms cubic-bezier(.2,.8,.2,1) both;
 }
 .home-page .hero.hero--banner h1 {
   color: #fff;
-  max-width: 15ch;
-  font-size: clamp(2.4rem, 4.3vw, 4rem);
+  max-width: 20ch;
+  font-size: clamp(2.75rem, 6.1vw, 5.25rem);
   line-height: 1.06;
-  text-shadow: 0 2px 22px rgb(0 19 38 / 44%);
-  animation: home-glass-enter 800ms 190ms both;
+  text-shadow: 0 3px 28px rgb(0 19 38 / 55%);
+  animation: home-hero-enter 800ms 190ms both;
 }
-.home-page .hero.hero--banner .hero-banner__lead { color: #fff; text-shadow: 0 1px 10px rgb(0 19 38 / 32%); animation: home-glass-enter 800ms 300ms both; }
-.home-page .hero-banner__supporting { color: rgb(241 248 255 / 88%); text-shadow: 0 1px 8px rgb(0 19 38 / 30%); animation: home-glass-enter 800ms 390ms both; }
-.home-page .hero-banner__actions { justify-content: flex-start; animation: home-glass-enter 800ms 480ms both; }
-.home-page .btn {
-  border: 1px solid rgb(255 255 255 / 58%);
-  border-radius: 11px;
-  background: linear-gradient(145deg, rgb(248 252 255 / 30%), rgb(185 222 249 / 14%));
-  box-shadow: 0 8px 22px rgb(2 22 41 / 20%), inset 0 1px rgb(255 255 255 / 64%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: transform 240ms cubic-bezier(.2,.8,.2,1), background 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
+.home-page .hero.hero--banner h1::after {
+  content: "";
+  display: block;
+  width: 58px;
+  height: 4px;
+  margin: 22px auto 0;
+  border-radius: 2px;
+  background: #f97316;
 }
-.home-page .btn:hover { transform: translateY(-3px); background-color: rgb(226 243 255 / 26%); border-color: #fff; box-shadow: 0 14px 28px rgb(2 22 41 / 28%), inset 0 1px #fff; }
-.home-page .btn:active { transform: translateY(0) scale(.98); }
-.home-page .btn--primary { background: linear-gradient(135deg, rgb(40 142 218 / 94%), rgb(15 88 157 / 92%)); color: #fff; border-color: rgb(214 239 255 / 74%); }
-.home-page .btn--primary:hover { background: linear-gradient(135deg, #399de5, #176eae); }
-.home-page .btn--hero-ghost { color: #fff; background: rgb(227 241 255 / 14%); border: 1px solid rgb(255 255 255 / 55%); }
-.home-page .btn--hero-ghost:hover { color: #fff; background: rgb(227 241 255 / 27%); border-color: #fff; }
+.home-page .hero.hero--banner .hero-banner__lead { color: #fff; text-shadow: 0 1px 10px rgb(0 19 38 / 45%); animation: home-hero-enter 800ms 300ms both; }
+.home-page .hero.hero--banner .hero-banner__supporting { color: rgb(255 255 255 / 88%); text-shadow: 0 1px 8px rgb(0 19 38 / 42%); animation: home-hero-enter 800ms 390ms both; }
+.home-page .hero.hero--banner .hero-banner__actions { justify-content: center; animation: home-hero-enter 800ms 480ms both; }
+.home-page .hero.hero--banner .btn {
+  border: 1px solid #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 8px 22px rgb(2 22 41 / 24%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: transform 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+}
+.home-page .hero.hero--banner .btn:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgb(2 22 41 / 34%); }
+.home-page .hero.hero--banner .btn:active { transform: translateY(0) scale(.98); }
+.home-page .hero.hero--banner .btn--primary { background: #f97316; color: #fff; border-color: #f97316; }
+.home-page .hero.hero--banner .btn--primary:hover { background: #ea580c; border-color: #ea580c; }
+.home-page .hero.hero--banner .btn--hero-ghost { color: #fff; background: transparent; border-color: rgb(255 255 255 / 78%); }
+.home-page .hero.hero--banner .btn--hero-ghost:hover { color: #fff; background: rgb(37 99 235 / 85%); border-color: #ffffff; }
 .home-page .hero-banner__controls {
-  padding: 7px 10px;
-  border: 1px solid rgb(255 255 255 / 42%);
-  border-radius: 999px;
-  background: rgb(12 35 58 / 38%);
-  box-shadow: 0 10px 28px rgb(0 15 30 / 24%), inset 0 1px rgb(255 255 255 / 32%);
-  backdrop-filter: blur(16px) saturate(1.35);
-  -webkit-backdrop-filter: blur(16px) saturate(1.35);
-  animation: home-glass-enter 900ms 650ms both;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: home-hero-enter 900ms 650ms both;
 }
+.home-page .hero-banner__arrow { border-radius: 4px; background: transparent; backdrop-filter: none; }
+.home-page .hero-banner__arrow:hover { background: #2563eb; border-color: #ffffff; }
+.home-page .hero-banner__dot.is-active { background: #f97316; }
 .home-page > .values-section,
 .home-page > .gallery-section,
 .home-page > .why-section { background: radial-gradient(ellipse at 12% 8%, rgb(191 224 245 / 45%), transparent 42%), linear-gradient(145deg, #eff5f8, #e3edf3); }
@@ -841,10 +833,10 @@ body:has(main.home-page) .nav__link:hover { transform: translateY(-1px); }
 .home-page > .contact-cta h2,
 .home-page > .contact-cta p { color: #fff; }
 .home-page > .contact-cta .btn { color: #fff; background: rgb(235 246 255 / 16%); }
-@keyframes home-glass-enter { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes home-hero-enter { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
 @keyframes home-ambient { from { transform: translate3d(7%, -4%, 0) scale(.86); opacity: .62; } to { transform: translate3d(-7%, 8%, 0) scale(1.12); opacity: 1; } }
 @media (max-width: 700px) {
-  .home-page .hero-banner__content { margin-left: 0; padding: 24px; }
+  .home-page .hero-banner__content { margin-inline: auto; padding-inline: 12px; }
   .home-page .hero.hero--banner h1 { font-size: clamp(2rem, 8vw, 3rem); }
   .home-page .hero-banner__actions { align-items: stretch; flex-direction: column; width: 100%; }
   .home-page .hero-banner__actions .btn { width: 100%; }

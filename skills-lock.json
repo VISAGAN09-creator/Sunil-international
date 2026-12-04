@@ -105,6 +105,13 @@
       "source": "firebase/agent-skills",
       "sourceType": "github"
     },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "xcode-project-setup": {
       "commit": "e0a4327f44989e95be6c401ab1bf4cc02f9cf6e8",
       "computedHash": "04566bda2e5e37197a4fedc98b04d6c037d6e280e9fab1d66801efb5bdd309f8",
