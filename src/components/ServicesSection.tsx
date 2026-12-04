@@ -24,7 +24,7 @@ interface ServicesSectionProps {
   heading?: string;
 }
 
-const ServicesSection = ({ preview = false, heading = "Our key services" }: ServicesSectionProps) => (
+const ServicesSection = ({ preview = false, heading = "Our Key Services" }: ServicesSectionProps) => (
   <section className={`section facilities-section${preview ? " facilities-section--preview" : ""}`} id="facilities" aria-labelledby="facilities-h">
     <div className="wrap">
       <div className="section-head facilities-head">
