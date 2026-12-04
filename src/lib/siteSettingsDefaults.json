@@ -1,11 +1,22 @@
 {
   "companyName": "SUNIL INTERNATIONAL (PUBLIC WAREHOUSE)",
   "companyDescription": "Providing dependable warehousing, storage and cargo-handling solutions in Chennai, Tamil Nadu.",
+  "navWordmark": "Sunil International Public Warehouse",
+  "navCtaText": "Get in touch",
+  "navCtaUrl": "/contact",
+  "actionBarText": "Enquire about storage",
+  "logoUrl": "/images/sunillogo.png",
+  "logoStoragePath": "",
   "phone": "+91 98840 06552",
   "secondaryPhone": "+91 63800 39746",
   "email": "sales@sunil-international.com",
   "address": "Shed A2/A3, Puzhal Village, Madhavaram, Chennai – 600066.",
+  "locationsText": "Puzhal and Manali, Chennai, Tamil Nadu, India.",
+  "managingDirector": "K. Sunil Karunakaran",
+  "websiteUrl": "www.sunil-international.com",
   "mapUrl": "https://maps.app.goo.gl/225Kb2P3Hd6ZdFta8",
   "socialLinks": {},
-  "footerText": "Providing dependable warehousing, storage and cargo-handling solutions in Chennai, Tamil Nadu."
+  "footerTagline": "Sunil International – Welcome to Sunil International.",
+  "footerText": "Providing dependable warehousing, storage and cargo-handling solutions in Chennai, Tamil Nadu.",
+  "copyrightText": "SUNIL INTERNATIONAL (PUBLIC WAREHOUSE)"
 }

@@ -5,7 +5,7 @@ import PageMeta from "@/components/PageMeta";
 
 const GalleryPage = () => (
   <>
-    <PageMeta title="Warehouse Gallery | Sunil International Chennai" description="Browse available warehouse reference images and photographs published through the Sunil International gallery." />
+    <PageMeta title="Warehouse Gallery | Sunil International Chennai" description="Browse categorized warehouse, dock bay, cargo handling, and premises photographs from Sunil International." />
     <PageBanner title="Gallery" description="A glimpse into our warehouse facilities, infrastructure, cargo handling and day-to-day operations." />
     <GallerySection />
     <ContactCTA />

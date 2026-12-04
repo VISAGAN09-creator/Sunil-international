@@ -18,7 +18,16 @@ service firebase.storage {
       return page.data.isPublished == true && section.data.isPublished == true
         && section.data.content.imageStoragePath == 'website/pages/' + slug + '/' + sectionId + '/' + assetId;
     }
+    function publishedSettingsLogo(assetId) {
+      let settings = firestore.get(/databases/(default)/documents/siteSettings/general);
+      return settings.data.isPublished == true
+        && settings.data.logoStoragePath == 'website/settings/logo/' + assetId;
+    }
 
+    match /website/settings/logo/{assetId} {
+      allow read: if isAdmin() || publishedSettingsLogo(assetId);
+      allow write: if isAdmin() && (request.resource == null || validImageUpload());
+    }
     match /website/gallery/{itemId}/{assetId} {
       allow read: if isAdmin() || publishedGalleryImage(itemId, assetId);
       allow write: if isAdmin() && (request.resource == null || validImageUpload());

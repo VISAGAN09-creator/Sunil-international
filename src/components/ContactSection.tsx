@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { csvRow } from "@/lib/csv";
 import { firebaseConfigured } from "@/lib/firebase";
 import { submitEnquiry } from "@/lib/cms";
+import { useSiteSettings } from "@/hooks/useCms";
 
 interface FormData {
   fullName: string;
@@ -28,13 +29,54 @@ const initialForm: FormData = {
 const headers = "Full Name,Company Name,Phone,Email,Type of Goods,Storage Duration,Required Space,Message";
 const storageKey = "lory_inquiries";
 
+const readSavedFlag = () => {
+  try {
+    return typeof window !== "undefined" && typeof window.localStorage?.getItem === "function"
+      ? Boolean(window.localStorage.getItem(storageKey))
+      : false;
+  } catch {
+    return false;
+  }
+};
+
 const ContactSection = () => {
   const [form, setForm] = useState<FormData>(initialForm);
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
   const [statusMessage, setStatusMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSaved, setHasSaved] = useState(() => Boolean(localStorage.getItem(storageKey)));
+  const [hasSaved, setHasSaved] = useState(readSavedFlag);
+  const settings = useSiteSettings();
   const endpoint = import.meta.env.VITE_ENQUIRY_ENDPOINT?.trim();
+
+  const postToWebhook = async (url: string) => {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 12000) : null;
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        signal: controller?.signal,
+        body: JSON.stringify({
+          fullName: form.fullName.trim(),
+          companyName: form.companyName.trim(),
+          phone: form.phone.trim(),
+          email: form.email.trim(),
+          goodsType: form.goodsType.trim(),
+          storageDuration: form.storageDuration.trim(),
+          requiredSpace: form.requiredSpace.trim(),
+          message: form.message.trim() || "None",
+          toEmail: settings.email || "sales@sunil-international.com",
+        }),
+      });
+      if (!response.ok) throw new Error(`Enquiry webhook failed: ${response.status}`);
+      const payload = (await response.json().catch(() => null)) as { success?: boolean } | null;
+      if (payload && payload.success === false) {
+        throw new Error("Enquiry email webhook reported failure.");
+      }
+    } finally {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    }
+  };
 
   const handleChange = (field: keyof FormData, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -52,7 +94,8 @@ const ContactSection = () => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) nextErrors.email = "Enter a valid email address.";
     if (!form.goodsType.trim()) nextErrors.goodsType = "Describe the goods you need to store.";
     if (!form.storageDuration.trim()) nextErrors.storageDuration = "Enter the expected storage period.";
-    if (!Number.isInteger(Number(form.requiredSpace)) || Number(form.requiredSpace) <= 0) nextErrors.requiredSpace = "Enter a positive whole number of square feet.";
+    const trimmedSpace = form.requiredSpace.trim();
+    if (!trimmedSpace || !Number.isInteger(Number(trimmedSpace)) || Number(trimmedSpace) <= 0) nextErrors.requiredSpace = "Enter a positive whole number of square feet.";
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
@@ -66,11 +109,27 @@ const ContactSection = () => {
       setIsSubmitting(true);
       setStatusMessage("Sending enquiry...");
       try {
-        await submitEnquiry({ ...form, name: form.fullName });
+        try {
+          await submitEnquiry({ ...form, name: form.fullName });
+        } catch (error) {
+          console.error("Enquiry submission failed:", error);
+          setStatusMessage("The enquiry could not be sent. Your details are still in the form; please try again.");
+          return;
+        }
+
+        if (endpoint) {
+          try {
+            await postToWebhook(endpoint);
+          } catch (error) {
+            console.error("Enquiry email webhook failed:", error);
+            setForm(initialForm);
+            setStatusMessage("Your enquiry has been saved, though the email notification could not be sent right now.");
+            return;
+          }
+        }
+
         setForm(initialForm);
         setStatusMessage("Your enquiry has been sent.");
-      } catch {
-        setStatusMessage("The enquiry could not be sent. Your details are still in the form; please try again.");
       } finally {
         setIsSubmitting(false);
       }
@@ -81,8 +140,7 @@ const ContactSection = () => {
       setIsSubmitting(true);
       setStatusMessage("Sending enquiry...");
       try {
-        const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...form, fullName: form.fullName.trim(), email: form.email.trim() }) });
-        if (!response.ok) throw new Error(`Enquiry request failed: ${response.status}`);
+        await postToWebhook(endpoint);
         setForm(initialForm); setStatusMessage("Your enquiry has been sent.");
       } catch { setStatusMessage("The enquiry could not be sent. Your details are still in the form; please try again."); }
       finally { setIsSubmitting(false); }
@@ -103,7 +161,9 @@ const ContactSection = () => {
   };
 
   const downloadCSV = () => {
-    const csv = localStorage.getItem(storageKey);
+    const csv = typeof window !== "undefined" && typeof window.localStorage?.getItem === "function"
+      ? window.localStorage.getItem(storageKey)
+      : null;
     if (!csv) return;
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");

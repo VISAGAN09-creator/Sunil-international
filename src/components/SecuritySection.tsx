@@ -31,18 +31,16 @@ const SecuritySection = () => (
       </div>
       <figure className="security-photo span-6 start-7">
         <img
-          src="/assets/img/photo-f196326408.jpg"
-          srcSet="/assets/img/photo-f196326408-500.jpg 500w, /assets/img/photo-f196326408-960.jpg 960w, /assets/img/photo-f196326408.jpg 1280w"
-          sizes="(max-width: 639px) 100vw, (max-width: 1279px) 80vw, 55vw"
-          width={1280}
-          height={962}
-          alt="CCTV cameras mounted on an industrial building"
+          src="/images/warehouse/photo-10.webp"
+          width={765}
+          height={1020}
+          alt="CCTV surveillance cameras and high-bay LED lighting inside Sunil International warehouse"
           loading="lazy"
           decoding="async"
-          data-source="stand-in"
+          data-source="company"
           data-subject="warehouse"
         />
-        <figcaption>Licensed reference photograph, not company premises.</figcaption>
+        <figcaption>High-bay warehouse lighting and CCTV surveillance at Sunil International.</figcaption>
       </figure>
     </div>
   </section>

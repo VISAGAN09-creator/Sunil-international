@@ -52,18 +52,16 @@ const ServicesSection = ({ preview = false, heading = "Our key services" }: Serv
           </ul>
           <figure className="facility-photo span-6 start-7">
             <img
-              src="/assets/img/photo-f69621853-960.jpg"
-              srcSet="/assets/img/photo-f69621853-500.jpg 500w, /assets/img/photo-f69621853-960.jpg 960w"
-              sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 42vw"
-              width={960}
-              height={722}
-              alt="Licensed reference photograph of wooden pallets beside an industrial building; not Sunil International premises"
+              src="/images/warehouse/photo-18.webp"
+              width={1020}
+              height={765}
+              alt="Interior steel-truss covered warehouse bay with dock access at Sunil International"
               loading="lazy"
               decoding="async"
-              data-source="stand-in"
+              data-source="company"
               data-subject="warehouse"
             />
-            <figcaption>Licensed reference photograph, not company premises.</figcaption>
+            <figcaption>Sunil International covered warehouse bay, Chennai.</figcaption>
           </figure>
         </div>
       )}

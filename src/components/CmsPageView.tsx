@@ -1,16 +1,20 @@
+import { Mail, MapPin, Navigation, Phone, UserCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { ComponentType } from "react";
 import GallerySection from "@/components/GallerySection";
+import HeroBannerSlider from "@/components/HeroBannerSlider";
 import ManagedImage from "@/components/ManagedImage";
 import ContactSection from "@/components/ContactSection";
+import LocationMap from "@/components/LocationMap";
 import PageBanner from "@/components/PageBanner";
 import PageMeta from "@/components/PageMeta";
 import { usePublishedPage, useSiteSettings } from "@/hooks/useCms";
-import type { PageFields, SectionData, SectionType } from "@/lib/cms";
+import type { PageFields, SectionData, SectionType, SiteSettings } from "@/lib/cms";
+import { resolveHeroSlides } from "@/lib/warehousePhotos";
 
-type Section = { id: string; type: SectionType; [key: string]: any };
+type Section = { id: string; type: SectionType; [key: string]: unknown };
 const safeHref = (value?: string) => value && (value.startsWith("/") || /^https:\/\//i.test(value)) ? value : "";
-const safeImage = (value?: string) => value && (value.startsWith("/assets/") || /^https:\/\//i.test(value)) ? value : "";
+const safeImage = (value?: string) => value && (value.startsWith("/assets/") || value.startsWith("/images/") || /^https:\/\//i.test(value)) ? value : "";
 
 function ActionLink({ href, children, secondary = false }: { href?: string; children?: string; secondary?: boolean }) {
   const url = safeHref(href);
@@ -19,54 +23,152 @@ function ActionLink({ href, children, secondary = false }: { href?: string; chil
   return url.startsWith("/") ? <Link className={className} to={url}>{children}</Link> : <a className={className} href={url}>{children}</a>;
 }
 
-function CmsSection({ section, settings }: { section: Section; settings: any }) {
+function CmsSection({ section, settings, isHome, page }: { section: Section; settings: SiteSettings; isHome: boolean; page: PageFields }) {
   const data = section as Section & SectionData;
-  if (section.type === "hero") return (
-    <section className="hero hero--split" data-enter aria-labelledby={`cms-${section.id}`}>
-      <div className="wrap"><div className="hero-text grid hero__grid">
-        <div className="hero__text span-5"><h1 id={`cms-${section.id}`}>{data.heading}</h1><p className="hero__lead">{data.subheading || data.description}</p>{data.description && data.subheading && <p className="hero__supporting-copy">{data.description}</p>}
-          <div className="btn-row"><ActionLink href={data.primaryButtonUrl}>{data.primaryButtonText}</ActionLink><ActionLink href={data.secondaryButtonUrl} secondary>{data.secondaryButtonText}</ActionLink></div>
+  if (section.type === "hero") {
+    const isLegacyHeroImage = !data.imageStoragePath && data.imageUrl === "/assets/img/photo-f9436500-960.jpg";
+    const heroImage = isLegacyHeroImage ? "/images/warehouse/photo-08.webp" : safeImage(data.imageUrl);
+    const heroAlt = isLegacyHeroImage
+      ? "Clear-span covered warehouse bay with painted floor markings at Sunil International, Chennai"
+      : (data.altText ?? "");
+    const defaultHeroTitle = "Welcome to Sunil International";
+    const heroHeading = isHome && (!data.heading || data.heading === defaultHeroTitle) && page.pageTitle && page.pageTitle !== defaultHeroTitle
+      ? page.pageTitle
+      : data.heading;
+    const heroSubheading = isHome && (!data.subheading || data.subheading === defaultHeroTitle) && page.pageDescription && page.pageDescription !== defaultHeroTitle
+      ? page.pageDescription
+      : data.subheading;
+    const slides = resolveHeroSlides(data.items, heroImage, heroAlt, data.imageStoragePath);
+    return (
+      <HeroBannerSlider
+        heading={heroHeading}
+        subheading={heroSubheading}
+        description={data.description}
+        primaryButtonText={data.primaryButtonText}
+        primaryButtonUrl={data.primaryButtonUrl}
+        secondaryButtonText={data.secondaryButtonText}
+        secondaryButtonUrl={data.secondaryButtonUrl}
+        slides={slides}
+        headingId={`cms-${section.id}`}
+      />
+    );
+  }
+  if (section.type === "imageGallery") return <GallerySection preview={isHome} heading={data.heading} description={data.description} />;
+  if (section.type === "contactInformation") {
+    const phoneHref = `tel:${settings.phone.replace(/[^+\d]/g, "")}`;
+    const secondaryPhoneHref = `tel:${settings.secondaryPhone.replace(/[^+\d]/g, "")}`;
+    const whatsappHref = `https://wa.me/${settings.phone.replace(/\D/g, "")}`;
+    const websiteLabel = settings.websiteUrl || "www.sunil-international.com";
+    const websiteHref = /^https?:\/\//i.test(websiteLabel) ? websiteLabel : `https://${websiteLabel}`;
+    const locationsLabel = settings.locationsText || "Puzhal and Manali, Chennai, Tamil Nadu, India.";
+    const managingDirector = settings.managingDirector || "K. Sunil Karunakaran";
+    const extraItems = data.items?.filter(
+      (item) => !["Address", "Locations", "Managing Director", "Website"].includes(item.title),
+    );
+    return (
+      <section className="section contact-details"><div className="wrap contact-details__stack">
+        <div className="contact-details__intro">
+          <span className="eyebrow">{data.heading || "Contact"}</span><h2>{settings.companyName}</h2><p>{data.description || settings.companyDescription}</p>
         </div>
-        {(safeImage(data.imageUrl) || data.imageStoragePath) && <figure className="hero__media span-6 start-7"><ManagedImage path={data.imageStoragePath} src={safeImage(data.imageUrl)} alt={data.altText ?? ""} width="960" height="640" data-subject="warehouse" /></figure>}
-      </div></div>
-    </section>
-  );
-  if (section.type === "imageGallery") return <GallerySection />;
-  if (section.type === "contactInformation") return (
-    <section className="section contact-details"><div className="wrap contact-details__grid">
-      <div><span className="eyebrow">{data.heading || "Contact"}</span><h2>{settings.companyName}</h2><p>{settings.companyDescription}</p></div>
-      <div className="contact-detail-note"><h3>Contact information</h3><ul className="company-contact-links">
-        <li><a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`}>{settings.phone}</a></li>
-        <li><a href={`tel:${settings.secondaryPhone.replace(/[^+\d]/g, "")}`}>{settings.secondaryPhone}</a></li>
-        <li><a href={`https://wa.me/${settings.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp enquiry</a></li>
-        <li><a href={`mailto:${settings.email}`}>{settings.email}</a></li>
-        {settings.address && <li>{settings.address}</li>}
-        <li><a href={settings.mapUrl} target="_blank" rel="noreferrer">View location on Google Maps</a></li>
-      </ul>{data.items?.filter((item) => item.title !== "Address" || item.description !== settings.address).map((item, index) => <p className="contact-extra" key={index}><strong>{item.title}</strong><br />{item.title === "Website" ? <a href="https://www.sunil-international.com" target="_blank" rel="noreferrer">{item.description}</a> : item.description}</p>)}</div>
-    </div></section>
-  );
+        <div className="contact-details__split">
+          <LocationMap />
+          <div className="contact-info-cards">
+            <article className="contact-info-card">
+              <div className="contact-info-label"><MapPin size={16} aria-hidden="true" /><span>Address</span></div>
+              <h3>{settings.companyName}</h3>
+              {settings.address && <p className="contact-info-text">{settings.address}</p>}
+              <div className="contact-info-actions">
+                <a className="btn btn--primary btn--sm" href={settings.mapUrl} target="_blank" rel="noreferrer">
+                  <Navigation size={15} aria-hidden="true" />Get directions
+                </a>
+              </div>
+            </article>
+            <div className="contact-info-subgrid">
+              <article className="contact-info-card">
+                <div className="contact-info-label"><Phone size={16} aria-hidden="true" /><span>Call &amp; Email</span></div>
+                <ul className="contact-info-list">
+                  <li><a href={phoneHref}>{settings.phone}</a></li>
+                  <li><a href={secondaryPhoneHref}>{settings.secondaryPhone}</a></li>
+                  <li><a className="contact-info-inline-link" href={`mailto:${settings.email}`}><Mail size={14} aria-hidden="true" />{settings.email}</a></li>
+                </ul>
+              </article>
+              <article className="contact-info-card">
+                <div className="contact-info-label"><UserCheck size={16} aria-hidden="true" /><span>Connect &amp; Leadership</span></div>
+                <ul className="contact-info-list">
+                  <li><strong>Managing Director</strong><span>{managingDirector}</span></li>
+                  <li><a href={whatsappHref} target="_blank" rel="noreferrer">WhatsApp enquiry</a></li>
+                  <li><a href={websiteHref} target="_blank" rel="noreferrer">{websiteLabel}</a></li>
+                  {extraItems?.map((item, index) => (
+                    <li key={index}><strong>{item.title}</strong><span>{item.description}</span></li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
+        <div className="contact-locations-bar">
+          <span className="contact-locations-label">Locations:</span>
+          <span className="contact-location-pill">{locationsLabel}</span>
+        </div>
+      </div></section>
+    );
+  }
   if (section.type === "callToAction") return (
-    <section className="section contact-cta"><div className="wrap contact-cta__inner"><div><h2>{data.heading}</h2><p>{data.description}</p></div><ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink></div></section>
+    <section className="section contact-cta"><div className="wrap contact-cta__inner"><div><h2>{data.heading}</h2>{data.description && <p>{data.description}</p>}</div><ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink></div></section>
   );
-  if (section.type === "textImage") return (
-    <section className="section about-profile"><div className="wrap about-profile__grid">
-      <div><span className="eyebrow">Company profile</span><h2>{data.heading}</h2><ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink></div>
-      <div>{data.description?.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-      {(safeImage(data.imageUrl) || data.imageStoragePath) && <figure><ManagedImage path={data.imageStoragePath} src={safeImage(data.imageUrl)} alt={data.altText ?? ""} loading="lazy" /></figure>}
+  if (section.type === "textImage") {
+    const hasImage = Boolean(safeImage(data.imageUrl) || data.imageStoragePath);
+    const imageLeft = data.imageSide === "left";
+    return (
+      <section className="section about-profile"><div className={`wrap about-profile__grid${hasImage ? " has-image" : ""}${imageLeft ? " image-left" : ""}`}>
+        {hasImage ? (
+          <>
+            <div className="about-profile__copy">
+              <span className="eyebrow">{data.subheading || "Overview"}</span>
+              <h2>{data.heading}</h2>
+              {data.description?.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+              <ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink>
+            </div>
+            <figure className="about-profile__media"><ManagedImage path={data.imageStoragePath} src={safeImage(data.imageUrl)} alt={data.altText ?? ""} loading="lazy" /></figure>
+          </>
+        ) : (
+          <>
+            <div><span className="eyebrow">{data.subheading || "Overview"}</span><h2>{data.heading}</h2><ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink></div>
+            <div>{data.description?.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+          </>
+        )}
+      </div></section>
+    );
+  }
+  if (section.type === "whyChooseUs") return (
+    <section className="section why-section"><div className="wrap grid why-layout">
+      <div className="section-head span-4"><h2>{data.heading}</h2>{data.description && <p>{data.description}</p>}</div>
+      <dl className="grid reason-grid span-8">{(data.items ?? []).map((item, index) => (
+        <div className="reason span-6" key={index}><dt>{item.title}</dt><dd>{item.description}</dd></div>
+      ))}</dl>
     </div></section>
   );
-  if (["featureCards", "visionMission", "statistics", "whyChooseUs"].includes(section.type)) return (
-    <section className={`section ${section.type === "whyChooseUs" ? "why-section" : "values-section"}`}><div className="wrap">
-      <div className="section-head"><h2>{data.heading}</h2><p>{data.description}</p></div>
-      <div className="values-grid">{(data.items ?? []).map((item, index) => <article key={index}>
-        {section.type === "statistics" && <span>{item.value}</span>}<h3>{item.title}</h3><p>{item.description}</p>
+  if (section.type === "visionMission") return (
+    <section className="section values-section"><div className="wrap">
+      <div className="section-head"><h2>{data.heading}</h2>{data.description && <p>{data.description}</p>}</div>
+      <div className="values-grid values-grid--vision">{(data.items ?? []).map((item, index) => (
+        <article key={index}><span>{item.value || String(index + 1).padStart(2, "0")}</span><h3>{item.title}</h3><p>{item.description}</p></article>
+      ))}</div>
+    </div></section>
+  );
+  if (["featureCards", "statistics"].includes(section.type)) return (
+    <section className="section values-section"><div className="wrap">
+      <div className="section-head"><h2>{data.heading}</h2>{data.description && <p>{data.description}</p>}</div>
+      <div className={`values-grid${section.type === "featureCards" ? " values-grid--features" : ""}`}>{(data.items ?? []).map((item, index) => <article key={index}>
+        {section.type === "statistics" && <span className="cms-stat-value">{item.value}</span>}<h3>{item.title}</h3><p>{item.description}</p>
       </article>)}</div>
     </div></section>
   );
   return (
-    <section className="section values-section"><div className="wrap">
+    <section className="section values-section values-section--plain"><div className="wrap">
       <div className="section-head"><h2>{data.heading}</h2></div>
       {data.description?.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+      <ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink>
     </div></section>
   );
 }
@@ -75,11 +177,24 @@ export default function CmsPageView({ slug, page, sections, preview = false }: {
   const settings = useSiteSettings();
   const ordered = [...sections].sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
   const isHome = slug === "home";
+  const showContactForm = slug === "contact";
+  const contactInfoIdx = showContactForm ? ordered.findIndex((s) => s.type === "contactInformation") : -1;
+
   return <>
     {!preview && <PageMeta title={page.metaTitle} description={page.metaDescription} />}
     {!isHome && <PageBanner title={page.pageTitle} description={page.pageDescription} />}
-    {ordered.map((section) => <CmsSection key={section.id} section={section} settings={settings} />)}
-    {slug === "contact" && !preview && <ContactSection />}
+    {showContactForm && contactInfoIdx !== -1 ? (
+      <>
+        {ordered.slice(0, contactInfoIdx).map((section) => <CmsSection key={section.id} section={section} settings={settings} isHome={isHome} page={page} />)}
+        <ContactSection />
+        {ordered.slice(contactInfoIdx).map((section) => <CmsSection key={section.id} section={section} settings={settings} isHome={isHome} page={page} />)}
+      </>
+    ) : (
+      <>
+        {ordered.map((section) => <CmsSection key={section.id} section={section} settings={settings} isHome={isHome} page={page} />)}
+        {showContactForm && <ContactSection />}
+      </>
+    )}
   </>;
 }
 

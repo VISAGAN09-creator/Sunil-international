@@ -5,7 +5,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
     function shortText(value, max) { return value is string && value.size() <= max; }
-    function safeUrl(value) { return value is string && (value.matches('^/[^/].*') || value.matches('^https://[^\\s]+$')); }
+    function safeUrl(value) { return value is string && (value == '' || value.matches('^/[^/].*') || value.matches('^https://[^\\s]+$')); }
+    function safeAssetUrl(value) { return value is string && (value == '' || value.matches('^/[^/].*') || value.matches('^https://[^\\s]+$')); }
 
     function validPageFields(data) {
       return data is map
@@ -61,26 +62,63 @@ service cloud.firestore {
         && (!('publish' in data) || data.publish is bool) && data.updatedAt == request.time;
     }
     function validSettingsFields(data) {
-      return data.keys().hasOnly(['companyName', 'companyDescription', 'phone', 'secondaryPhone', 'email', 'address', 'mapUrl', 'socialLinks', 'footerText', 'isPublished', 'updatedAt'])
+      return data.keys().hasOnly([
+          'companyName', 'companyDescription', 'navWordmark', 'navCtaText', 'navCtaUrl',
+          'actionBarText', 'logoUrl', 'logoStoragePath', 'phone', 'secondaryPhone',
+          'email', 'address', 'locationsText', 'managingDirector', 'websiteUrl',
+          'mapUrl', 'socialLinks', 'footerTagline', 'footerText', 'copyrightText',
+          'isPublished', 'updatedAt'
+        ])
         && data.keys().hasAll(['companyName', 'phone', 'secondaryPhone', 'email', 'mapUrl', 'socialLinks', 'footerText', 'isPublished', 'updatedAt'])
         && shortText(data.companyName, 120) && shortText(data.companyDescription, 1000)
+        && (!('navWordmark' in data) || shortText(data.navWordmark, 120))
+        && (!('navCtaText' in data) || shortText(data.navCtaText, 60))
+        && (!('navCtaUrl' in data) || safeUrl(data.navCtaUrl))
+        && (!('actionBarText' in data) || shortText(data.actionBarText, 60))
+        && (!('logoUrl' in data) || safeAssetUrl(data.logoUrl))
+        && (!('logoStoragePath' in data) || shortText(data.logoStoragePath, 400))
         && shortText(data.phone, 40) && shortText(data.secondaryPhone, 40)
         && data.email is string && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
-        && shortText(data.address, 240) && data.mapUrl.matches('^https://[^\\s]+$')
+        && (!('address' in data) || shortText(data.address, 240))
+        && (!('locationsText' in data) || shortText(data.locationsText, 240))
+        && (!('managingDirector' in data) || shortText(data.managingDirector, 120))
+        && (!('websiteUrl' in data) || shortText(data.websiteUrl, 160))
+        && data.mapUrl.matches('^https://[^\\s]+$')
         && data.socialLinks is map && data.socialLinks.keys().hasOnly(['facebook', 'instagram', 'linkedin', 'other'])
-        && shortText(data.footerText, 1000) && data.isPublished == true && data.updatedAt == request.time;
+        && (!('footerTagline' in data) || shortText(data.footerTagline, 200))
+        && shortText(data.footerText, 1000)
+        && (!('copyrightText' in data) || shortText(data.copyrightText, 160))
+        && data.isPublished == true && data.updatedAt == request.time;
     }
     function validSettingsDraft(data) {
       return data.keys().hasOnly(['draft', 'updatedAt'])
         && data.draft is map
-        && data.draft.keys().hasOnly(['companyName', 'companyDescription', 'phone', 'secondaryPhone', 'email', 'address', 'mapUrl', 'socialLinks', 'footerText'])
+        && data.draft.keys().hasOnly([
+          'companyName', 'companyDescription', 'navWordmark', 'navCtaText', 'navCtaUrl',
+          'actionBarText', 'logoUrl', 'logoStoragePath', 'phone', 'secondaryPhone',
+          'email', 'address', 'locationsText', 'managingDirector', 'websiteUrl',
+          'mapUrl', 'socialLinks', 'footerTagline', 'footerText', 'copyrightText'
+        ])
         && data.draft.keys().hasAll(['companyName', 'phone', 'secondaryPhone', 'email', 'mapUrl', 'socialLinks', 'footerText'])
         && shortText(data.draft.companyName, 120) && shortText(data.draft.companyDescription, 1000)
+        && (!('navWordmark' in data.draft) || shortText(data.draft.navWordmark, 120))
+        && (!('navCtaText' in data.draft) || shortText(data.draft.navCtaText, 60))
+        && (!('navCtaUrl' in data.draft) || safeUrl(data.draft.navCtaUrl))
+        && (!('actionBarText' in data.draft) || shortText(data.draft.actionBarText, 60))
+        && (!('logoUrl' in data.draft) || safeAssetUrl(data.draft.logoUrl))
+        && (!('logoStoragePath' in data.draft) || shortText(data.draft.logoStoragePath, 400))
         && shortText(data.draft.phone, 40) && shortText(data.draft.secondaryPhone, 40)
         && data.draft.email is string && data.draft.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
-        && shortText(data.draft.address, 240) && data.draft.mapUrl.matches('^https://[^\\s]+$')
+        && (!('address' in data.draft) || shortText(data.draft.address, 240))
+        && (!('locationsText' in data.draft) || shortText(data.draft.locationsText, 240))
+        && (!('managingDirector' in data.draft) || shortText(data.draft.managingDirector, 120))
+        && (!('websiteUrl' in data.draft) || shortText(data.draft.websiteUrl, 160))
+        && data.draft.mapUrl.matches('^https://[^\\s]+$')
         && data.draft.socialLinks is map && data.draft.socialLinks.keys().hasOnly(['facebook', 'instagram', 'linkedin', 'other'])
-        && shortText(data.draft.footerText, 1000) && data.updatedAt == request.time;
+        && (!('footerTagline' in data.draft) || shortText(data.draft.footerTagline, 200))
+        && shortText(data.draft.footerText, 1000)
+        && (!('copyrightText' in data.draft) || shortText(data.draft.copyrightText, 160))
+        && data.updatedAt == request.time;
     }
     function validGalleryFields(data, galleryId) {
       return data is map
@@ -157,7 +195,13 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     match /siteSettings/general {
-      allow get: if isAdmin() || (resource.data.isPublished == true && resource.data.keys().hasOnly(['companyName', 'companyDescription', 'phone', 'secondaryPhone', 'email', 'address', 'mapUrl', 'socialLinks', 'footerText', 'isPublished', 'updatedAt']));
+      allow get: if isAdmin() || (resource.data.isPublished == true && resource.data.keys().hasOnly([
+        'companyName', 'companyDescription', 'navWordmark', 'navCtaText', 'navCtaUrl',
+        'actionBarText', 'logoUrl', 'logoStoragePath', 'phone', 'secondaryPhone',
+        'email', 'address', 'locationsText', 'managingDirector', 'websiteUrl',
+        'mapUrl', 'socialLinks', 'footerTagline', 'footerText', 'copyrightText',
+        'isPublished', 'updatedAt'
+      ]));
       allow list: if isAdmin();
       allow create, update: if isAdmin() && validSettingsFields(request.resource.data);
       allow delete: if isAdmin();

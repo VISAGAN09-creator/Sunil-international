@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,15 +12,16 @@ import GalleryPage from "./pages/GalleryPage";
 import ContactPage from "./pages/ContactPage";
 import NotFound from "./pages/NotFound";
 import SiteLayout from "@/components/SiteLayout";
-import AdminRoutes from "@/pages/Admin";
 import "@/admin.css";
 import { CmsRoutePage } from "@/components/CmsPageView";
+
+const AdminRoutes = lazy(() => import("@/pages/Admin"));
 
 const queryClient = new QueryClient();
 
 export const AppRoutes = () => (
   <Routes>
-    <Route path="/admin/*" element={<AdminRoutes />} />
+    <Route path="/admin/*" element={<Suspense fallback={<main className="admin-state">Loading…</main>}><AdminRoutes /></Suspense>} />
     <Route element={<SiteLayout />}>
       <Route path="/" element={<CmsRoutePage slug="home" fallback={Index} />} />
       <Route path="/about" element={<CmsRoutePage slug="about" fallback={About} />} />

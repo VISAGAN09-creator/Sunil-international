@@ -1,10 +1,10 @@
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query,
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query,
   serverTimestamp, setDoc, startAfter, where, writeBatch, type DocumentData,
-  type QueryDocumentSnapshot,
+  type QueryConstraint, type QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { deleteObject, getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { db, storage } from "@/lib/firebase";
+import { auth, db, storage } from "@/lib/firebase";
 import siteDefaults from "@/lib/siteSettingsDefaults.json";
 import pageDefaults from "@/lib/cmsDefaults.json";
 
@@ -12,24 +12,59 @@ export const PAGE_SLUGS = ["home", "about", "warehouse-facilities", "infrastruct
 export const PAGE_LABELS: Record<string, string> = { home: "Homepage", about: "About Us", "warehouse-facilities": "Warehouse Facilities", infrastructure: "Infrastructure", gallery: "Gallery", contact: "Contact Us" };
 export const SECTION_TYPES = ["hero", "textImage", "imageGallery", "featureCards", "statistics", "visionMission", "whyChooseUs", "callToAction", "contactInformation", "customContent"] as const;
 export type SectionType = typeof SECTION_TYPES[number];
-export type ContentItem = { title: string; description?: string; value?: string; imageUrl?: string; altText?: string };
+export type ContentItem = { title: string; description?: string; value?: string; imageUrl?: string; imageStoragePath?: string; altText?: string };
 export type SectionData = { order: number; heading?: string; subheading?: string; description?: string; imageUrl?: string; imageStoragePath?: string; altText?: string; imageSide?: string; primaryButtonText?: string; primaryButtonUrl?: string; secondaryButtonText?: string; secondaryButtonUrl?: string; buttonText?: string; buttonUrl?: string; items?: ContentItem[] };
 export type CmsSection = { id: string; type: SectionType; draft: SectionData; published?: SectionData | null; isPublished: boolean; publish?: boolean };
 export type PageFields = { pageTitle: string; pageDescription: string; metaTitle: string; metaDescription: string };
-export type SiteSettings = typeof siteDefaults & { phone: string; secondaryPhone: string; email: string; mapUrl: string; socialLinks: Record<string, string>; footerText: string; companyName: string; companyDescription: string };
+export type SiteSettings = typeof siteDefaults & {
+  companyName: string;
+  companyDescription: string;
+  navWordmark: string;
+  navCtaText: string;
+  navCtaUrl: string;
+  actionBarText: string;
+  logoUrl: string;
+  logoStoragePath: string;
+  phone: string;
+  secondaryPhone: string;
+  email: string;
+  address: string;
+  locationsText: string;
+  managingDirector: string;
+  websiteUrl: string;
+  mapUrl: string;
+  socialLinks: Record<string, string>;
+  footerTagline: string;
+  footerText: string;
+  copyrightText: string;
+};
 export type GalleryFields = { title: string; description: string; altText: string; category: string; imageUrl: string; storagePath: string; order: number };
+export type PublishedSection = { id: string; type: SectionType; [key: string]: unknown };
+export type PublishedPage = PageFields & { slug?: string; isPublished?: boolean; sections: PublishedSection[] };
+type PageSeedSection = Omit<SectionData, "order"> & { id: string; type: SectionType; order?: number };
+type PageSeedRecord = PageFields & { sections: PageSeedSection[] };
 
 const requireDb = () => { if (!db) throw new Error("Firebase is not configured. Enter the Firebase Web app values in .env."); return db; };
 const requireStorage = () => { if (!storage) throw new Error("Firebase Storage is not configured."); return storage; };
-const pageSeed = (slug: string) => (pageDefaults as Record<string, any>)[slug];
+const pageSeed = (slug: string) => (pageDefaults as Record<string, PageSeedRecord>)[slug];
 const sectionDraftPath = (database: NonNullable<typeof db>, slug: string) => collection(database, "pageDrafts", slug, "sections");
 
-export async function getPublishedPage(slug: string) {
+export async function getPublishedPage(slug: string): Promise<PublishedPage | null> {
   const database = requireDb();
-  const pageSnapshot = await getDoc(doc(database, "pages", slug));
-  if (!pageSnapshot.exists() || pageSnapshot.data().isPublished !== true) return null;
-  const sections = await getDocs(query(collection(database, "pages", slug, "sections"), where("isPublished", "==", true), orderBy("publishedOrder"), limit(450)));
-  return { ...pageSnapshot.data(), sections: sections.docs.map((item) => ({ id: item.id, type: item.data().type, ...(item.data().content ?? {}) })) };
+  const [pageSnapshot, sections] = await Promise.all([
+    getDoc(doc(database, "pages", slug)),
+    getDocs(
+      query(collection(database, "pages", slug, "sections"), where("isPublished", "==", true), limit(450)),
+    ).catch(() => null),
+  ]);
+  if (!pageSnapshot.exists() || pageSnapshot.data().isPublished !== true || !sections) return null;
+  const ordered = [...sections.docs].sort(
+    (a, b) => Number(a.data().publishedOrder ?? a.data().content?.order ?? 0) - Number(b.data().publishedOrder ?? b.data().content?.order ?? 0),
+  );
+  return {
+    ...(pageSnapshot.data() as PageFields & { slug?: string; isPublished?: boolean }),
+    sections: ordered.map((item) => ({ id: item.id, type: item.data().type as SectionType, ...(item.data().content ?? {}) })),
+  };
 }
 
 export async function getAdminPage(slug: string): Promise<{ page: PageFields; sections: CmsSection[]; isPublished: boolean; exists: boolean }> {
@@ -40,9 +75,27 @@ export async function getAdminPage(slug: string): Promise<{ page: PageFields; se
     getDoc(pageRef), getDoc(draftRef), getDocs(collection(database, "pages", slug, "sections")), getDocs(sectionDraftPath(database, slug)),
   ]);
   const publishedById = new Map(publicSections.docs.map((item) => [item.id, item.data()]));
-  const sections: CmsSection[] = privateSections.docs.map((item) => ({ id: item.id, type: item.data().type, draft: item.data().draft, published: publishedById.get(item.id)?.content ?? null, isPublished: publishedById.has(item.id), publish: item.data().publish ?? publishedById.has(item.id) }));
+  const sections: CmsSection[] = privateSections.docs.map((item) => {
+    const draftData = item.data().draft ?? {};
+    const isLegacyHomeHero = slug === "home" && item.data().type === "hero" && !draftData.imageStoragePath && draftData.imageUrl === "/assets/img/photo-f9436500-960.jpg";
+    const normalizedDraft = isLegacyHomeHero
+      ? {
+          ...draftData,
+          imageUrl: "/images/warehouse/photo-08.webp",
+          altText: "Clear-span covered warehouse bay with painted floor markings at Sunil International, Chennai",
+        }
+      : draftData;
+    return {
+      id: item.id,
+      type: item.data().type,
+      draft: normalizedDraft,
+      published: publishedById.get(item.id)?.content ?? null,
+      isPublished: publishedById.has(item.id),
+      publish: item.data().publish ?? publishedById.has(item.id),
+    };
+  });
   const seeded = pageSeed(slug);
-  if (!privateSections.size && !privatePage.exists() && !publicPage.exists()) seeded.sections.forEach((section: any, order: number) => {
+  if (!privateSections.size && !privatePage.exists() && !publicPage.exists()) seeded.sections.forEach((section, order) => {
     const { id, type, ...content } = section;
     sections.push({ id, type, draft: { ...content, order }, published: null, isPublished: false, publish: true });
   });
@@ -73,8 +126,10 @@ export async function getAdminSectionCounts() {
     const unpublishedDrafts = drafts.docs.filter((item) => {
       const data = item.data(); const live = liveById.get(item.id);
       if (!live || data.publish === false) return true;
-      const { imageUrl, ...content } = data.draft ?? {};
-      return live.type !== data.type || live.publishedOrder !== data.order || JSON.stringify(live.content) !== JSON.stringify(content);
+      const draftObj = data.draft ?? {};
+      const { imageUrl, ...rest } = draftObj;
+      const comparableDraft = draftObj.imageStoragePath ? rest : (imageUrl !== undefined ? { ...rest, imageUrl } : rest);
+      return live.type !== data.type || live.publishedOrder !== data.order || JSON.stringify(live.content) !== JSON.stringify(comparableDraft);
     }).length;
     return { published: liveById.size, drafts: unpublishedDrafts };
   }));
@@ -110,7 +165,8 @@ export async function publishPage(slug: string, page: PageFields, sections: CmsS
       batch.set(doc(database, "pageDrafts", slug, "sections", section.id), { type: section.type, draft: section.draft, order: section.draft.order, publish: false, updatedAt: serverTimestamp() });
       return;
     }
-    const { imageUrl, ...content } = section.draft;
+    const { imageUrl, ...rest } = section.draft;
+    const content = section.draft.imageStoragePath ? rest : (imageUrl !== undefined ? { ...rest, imageUrl } : rest);
     batch.set(doc(database, "pages", slug, "sections", section.id), { type: section.type, content, isPublished: true, publishedOrder: section.draft.order, updatedAt: serverTimestamp() });
     batch.set(doc(database, "pageDrafts", slug, "sections", section.id), { type: section.type, draft: section.draft, order: section.draft.order, publish: true, updatedAt: serverTimestamp() });
   });
@@ -133,6 +189,76 @@ export async function getAdminSettings() {
   return { draft: { ...values, socialLinks: { ...fallback.socialLinks, ...(saved.socialLinks ?? {}) } } as SiteSettings, isPublished: publishedSnapshot.exists() };
 }
 
+async function saveImageToProjectFolder(file: File, sourceKey?: string): Promise<string | null> {
+  if (!import.meta.env.DEV || import.meta.env.MODE === "test") return null;
+  try {
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    const response = await fetch("/__dev/save-warehouse-image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mimeType: file.type, dataBase64: btoa(binary), sourceKey }),
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as { fileName?: string };
+    return data.fileName ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function syncRemoteImageToProjectFolder(remoteUrl: string, sourceKey: string): Promise<string | null> {
+  if (!import.meta.env.DEV || import.meta.env.MODE === "test") return null;
+  if (!remoteUrl.startsWith("https://firebasestorage.googleapis.com/") || !sourceKey) return null;
+  try {
+    const response = await fetch("/__dev/save-warehouse-image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ remoteUrl, sourceKey }),
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as { fileName?: string };
+    return data.fileName ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function uploadValidatedImage(file: File, path: string, saveToProject = false) {
+  validateImage(file);
+  if (auth?.currentUser) {
+    try { await auth.currentUser.getIdToken(true); } catch { /* Continue with active token if refresh fails. */ }
+  }
+  const imageRef = ref(requireStorage(), path);
+  try {
+    await uploadBytes(imageRef, file, { contentType: file.type, cacheControl: "public,max-age=3600" });
+    const [imageUrl, localFileName] = await Promise.all([
+      getDownloadURL(imageRef),
+      saveToProject ? saveImageToProjectFolder(file, path) : Promise.resolve(null),
+    ]);
+    return { imageUrl, localFileName };
+  } catch (reason: unknown) {
+    const code = typeof (reason as { code?: unknown })?.code === "string" ? (reason as { code: string }).code : "";
+    if (code === "storage/unauthorized") {
+      throw new Error(
+        "Firebase Storage permission denied (storage/unauthorized). Publish storage.rules in Firebase Console → Storage → Rules, then sign out and sign in again.",
+      );
+    }
+    throw reason;
+  }
+}
+
+export async function uploadSiteLogo(file: File) {
+  const path = `website/settings/logo/${crypto.randomUUID()}`;
+  const { imageUrl } = await uploadValidatedImage(file, path, false);
+  return { logoUrl: imageUrl, logoStoragePath: path };
+}
+
 export async function saveSettingsDraft(settings: SiteSettings) { await setDoc(doc(requireDb(), "siteSettingsDraft", "general"), { draft: settings, updatedAt: serverTimestamp() }); }
 
 export async function publishSettings(settings: SiteSettings) {
@@ -142,11 +268,25 @@ export async function publishSettings(settings: SiteSettings) {
   await batch.commit();
 }
 
+let galleryIndexUnavailable = false;
+
 export async function listPublishedGallery(after?: QueryDocumentSnapshot<DocumentData>) {
-  const database = requireDb(); const constraints: any[] = [where("isPublished", "==", true), orderBy("displayOrder"), limit(24)];
-  if (after) constraints.splice(2, 0, startAfter(after));
-  const result = await getDocs(query(collection(database, "gallery"), ...constraints));
-  return { items: result.docs.map((item) => ({ id: item.id, ...item.data() })), last: result.docs[result.docs.length - 1], hasMore: result.size === 24 };
+  const database = requireDb();
+  if (!galleryIndexUnavailable) {
+    try {
+      const constraints: QueryConstraint[] = [where("isPublished", "==", true), orderBy("displayOrder"), limit(24)];
+      if (after) constraints.splice(2, 0, startAfter(after));
+      const result = await getDocs(query(collection(database, "gallery"), ...constraints));
+      return { items: result.docs.map((item) => ({ id: item.id, ...item.data() })), last: result.docs[result.docs.length - 1], hasMore: result.size === 24 };
+    } catch {
+      galleryIndexUnavailable = true;
+    }
+  }
+  const result = await getDocs(query(collection(database, "gallery"), where("isPublished", "==", true), limit(24)));
+  const items = result.docs
+    .map((item) => ({ id: item.id, ...(item.data() as Record<string, unknown>) }))
+    .sort((a, b) => Number(a.displayOrder ?? 0) - Number(b.displayOrder ?? 0));
+  return { items, last: undefined, hasMore: false };
 }
 
 export async function listAdminGallery() {
@@ -156,39 +296,94 @@ export async function listAdminGallery() {
   return drafts.docs.map((item) => ({ id: item.id, draft: item.data().draft, published: published.get(item.id) ?? null, isPublished: published.has(item.id) }));
 }
 
-export async function createGalleryItems(files: File[], category: string) {
+function normalizeGalleryFields(fields: GalleryFields): GalleryFields {
+  const title = (fields.title ?? "").trim().slice(0, 160);
+  const altText = (fields.altText ?? "").trim().slice(0, 250) || title || "Warehouse photograph";
+  const description = (fields.description ?? "").trim().slice(0, 1000);
+  const order = Math.max(0, Math.min(100000, Math.round(Number(fields.order) || 0)));
+  return { ...fields, title, description, altText, order };
+}
+
+export async function createGalleryItems(files: File[], category: string): Promise<string[]> {
   const database = requireDb(); files.forEach(validateImage);
   const current = await getDocs(collection(database, "galleryDrafts")); let order = current.size;
+  const savedFiles: string[] = [];
   for (const file of files) {
     const id = crypto.randomUUID(); const path = `website/gallery/${id}/${crypto.randomUUID()}`;
-    const imageRef = ref(requireStorage(), path);
-    await uploadBytes(imageRef, file, { contentType: file.type, cacheControl: "public,max-age=3600" });
-    const fields: GalleryFields = { title: file.name.replace(/\.[^.]+$/, ""), description: "", altText: "", category, imageUrl: await getDownloadURL(imageRef), storagePath: path, order: order++ };
+    const { imageUrl, localFileName } = await uploadValidatedImage(file, path, true);
+    if (localFileName) savedFiles.push(localFileName);
+    const title = file.name.replace(/\.[^.]+$/, "").trim().slice(0, 160) || "Warehouse photograph";
+    const fields = normalizeGalleryFields({
+      title,
+      description: "",
+      altText: title,
+      category,
+      imageUrl,
+      storagePath: path,
+      order: order++,
+    });
     await setDoc(doc(database, "galleryDrafts", id), { draft: fields, draftOrder: fields.order, updatedAt: serverTimestamp() });
+  }
+  return savedFiles;
+}
+
+export async function importBuiltInGalleryItem(
+  photo: { id: string; src: string; title?: string; description?: string; alt: string; category?: string },
+  order: number,
+  publish = true,
+) {
+  const response = await fetch(photo.src);
+  if (!response.ok) throw new Error("Website photograph file could not be loaded.");
+  const blob = await response.blob();
+  const mime = blob.type || "image/webp";
+  const file = new File([blob], `${photo.id}.webp`, { type: mime });
+  const storagePath = `website/gallery/${photo.id}/${crypto.randomUUID()}`;
+  const { imageUrl } = await uploadValidatedImage(file, storagePath, false);
+  const fields = normalizeGalleryFields({
+    title: photo.title || photo.alt,
+    description: photo.description || "",
+    altText: photo.alt,
+    category: photo.category || "Covered Warehouse Facilities",
+    imageUrl,
+    storagePath,
+    order,
+  });
+  if (publish) {
+    await publishGalleryItem(photo.id, fields, true);
+  } else {
+    await saveGalleryDraft(photo.id, fields);
   }
 }
 
-export async function saveGalleryDraft(id: string, fields: GalleryFields) { await setDoc(doc(requireDb(), "galleryDrafts", id), { draft: fields, draftOrder: fields.order, updatedAt: serverTimestamp() }); }
+export async function saveGalleryDraft(id: string, fields: GalleryFields) {
+  const normalized = normalizeGalleryFields(fields);
+  await setDoc(doc(requireDb(), "galleryDrafts", id), { draft: normalized, draftOrder: normalized.order, updatedAt: serverTimestamp() });
+}
 
 export async function publishGalleryItem(id: string, fields: GalleryFields, isPublished: boolean) {
   const database = requireDb(); const publicRef = doc(database, "gallery", id); const draftRef = doc(database, "galleryDrafts", id);
+  const normalized = normalizeGalleryFields(fields);
   const previous = await getDoc(publicRef); const oldPath = previous.data()?.storagePath;
   const batch = writeBatch(database);
   if (isPublished) {
-    const { imageUrl, order, ...content } = fields;
+    const { imageUrl: _ignoredImageUrl, order, ...content } = normalized;
+    void _ignoredImageUrl;
     batch.set(publicRef, { ...content, displayOrder: order, isPublished: true, updatedAt: serverTimestamp() });
   } else batch.delete(publicRef);
-  batch.set(draftRef, { draft: fields, draftOrder: fields.order, updatedAt: serverTimestamp() });
+  batch.set(draftRef, { draft: normalized, draftOrder: normalized.order, updatedAt: serverTimestamp() });
   await batch.commit();
-  if (oldPath && oldPath !== fields.storagePath && !(await isStoragePathReferenced(oldPath, id))) {
+  if (oldPath && oldPath !== normalized.storagePath && !(await isStoragePathReferenced(oldPath, id))) {
     try { await deleteObject(ref(requireStorage(), oldPath)); } catch { /* The published record is valid; a failed old-file cleanup leaves an unused object. */ }
   }
 }
 
 export async function uploadCmsImage(file: File, path: string) {
-  validateImage(file); const imageRef = ref(requireStorage(), path);
-  await uploadBytes(imageRef, file, { contentType: file.type, cacheControl: "public,max-age=3600" });
-  return { imageUrl: await getDownloadURL(imageRef), imageStoragePath: path };
+  const { imageUrl, localFileName } = await uploadValidatedImage(file, path, true);
+  return {
+    imageUrl,
+    imageStoragePath: path,
+    localImageUrl: localFileName ? `/images/warehouse/${localFileName}` : undefined,
+  };
 }
 
 export async function deleteGalleryItem(id: string) {
@@ -240,6 +435,20 @@ export async function submitEnquiry(values: Record<string, string>) {
 export async function listEnquiries() {
   const result = await getDocs(query(collection(requireDb(), "enquiries"), orderBy("createdAt", "desc"), limit(100)));
   return result.docs.map((item) => ({ id: item.id, ...item.data() }));
+}
+export function subscribeEnquiries(
+  onUpdate: (items: Array<Record<string, unknown>>) => void,
+  onError?: () => void,
+) {
+  return onSnapshot(
+    query(collection(requireDb(), "enquiries"), orderBy("createdAt", "desc"), limit(100)),
+    (snapshot) => {
+      onUpdate(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+    },
+    () => {
+      onError?.();
+    },
+  );
 }
 export async function updateEnquiryStatus(id: string, status: string) {
   if (!["pending", "contacted", "resolved"].includes(status)) throw new Error("Choose a valid enquiry status.");

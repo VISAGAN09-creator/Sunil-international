@@ -1,34 +1,49 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Outlet, useLocation, Link } from "react-router-dom";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-
-const KIT_SCRIPTS = ["/assets/system.js", "/assets/motion/motion.js", "/assets/layout/layout.js", "/assets/moments/moments.js"];
+import WhatsAppButton from "@/components/WhatsAppButton";
+import { useSiteSettings } from "@/hooks/useCms";
 
 const SiteLayout = () => {
   const { pathname } = useLocation();
+  const [showActionBar, setShowActionBar] = useState(false);
+  const settings = useSiteSettings();
+  const actionLabel = settings.actionBarText || "Enquire about storage";
+  const ctaUrl = settings.navCtaUrl && (settings.navCtaUrl.startsWith("/") || /^https:\/\//i.test(settings.navCtaUrl)) ? settings.navCtaUrl : "/contact";
 
   useEffect(() => {
-    const loadScripts = async () => {
-      for (const src of KIT_SCRIPTS) {
-        if (document.querySelector(`script[data-kit-src="${src}"]`)) continue;
-        await new Promise<void>((resolve) => {
-          const script = document.createElement("script");
-          script.type = "module";
-          script.src = src;
-          script.dataset.kitSrc = src;
-          script.onload = () => resolve();
-          script.onerror = () => resolve();
-          document.body.appendChild(script);
-        });
-      }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, [pathname]);
+
+  useEffect(() => {
+    if (pathname === "/contact") {
+      setShowActionBar(false);
+      return;
+    }
+
+    const update = () => {
+      const heroCta = document.querySelector("main .hero .btn--primary");
+      const footerCta = document.querySelector("footer.closing .btn--primary");
+      const contactCta = document.querySelector("main .contact-cta .btn--primary");
+      const inView = (el: Element | null) => {
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.bottom > 0 && rect.top < window.innerHeight - 64;
+      };
+      const pastHero = heroCta ? heroCta.getBoundingClientRect().bottom < 0 : window.scrollY > 180;
+      const duplicateVisible = inView(heroCta) || inView(footerCta) || inView(contactCta);
+      setShowActionBar(pastHero && !duplicateVisible);
     };
-    void loadScripts();
-  }, []);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [pathname]);
 
   return (
@@ -36,9 +51,23 @@ const SiteLayout = () => {
       <Navbar />
       <main id="main-content"><Outlet /></main>
       <Footer />
+      <WhatsAppButton />
       {createPortal(
-        <nav className="actionbar" aria-label="Quick actions">
-          <Link className="btn btn--primary" to="/contact">Enquire about storage</Link>
+        <nav
+          className="actionbar"
+          aria-label="Quick actions"
+          data-bar={showActionBar ? "shown" : "hidden"}
+          aria-hidden={!showActionBar}
+        >
+          {ctaUrl.startsWith("/") ? (
+            <Link className="btn btn--primary" to={ctaUrl} tabIndex={showActionBar ? 0 : -1}>
+              {actionLabel}
+            </Link>
+          ) : (
+            <a className="btn btn--primary" href={ctaUrl} tabIndex={showActionBar ? 0 : -1}>
+              {actionLabel}
+            </a>
+          )}
         </nav>,
         document.body,
       )}

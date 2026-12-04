@@ -6,11 +6,10 @@ import { readFile } from "node:fs/promises";
 const settings = JSON.parse(await readFile(new URL("../src/lib/siteSettingsDefaults.json", import.meta.url), "utf8"));
 const pageDefaults = JSON.parse(await readFile(new URL("../src/lib/cmsDefaults.json", import.meta.url), "utf8"));
 
-const [projectId] = process.argv.slice(2);
-const adminEmail = "sales@sunil-international.com";
+const [projectId, adminEmail = "sales@sunil-international.com"] = process.argv.slice(2);
 
 if (!projectId) {
-  console.error("Usage: node scripts/provision-admin.mjs <firebase-project-id>");
+  console.error("Usage: node scripts/provision-admin.mjs <firebase-project-id> [admin-email]");
   process.exit(1);
 }
 
@@ -50,8 +49,12 @@ for (const [slug, defaults] of Object.entries(pageDefaults)) {
   const draftSections = await pageDraftRef.collection("sections").get();
   const savedSectionIds = new Set(pageSections.docs.map(({ id }) => id));
   const draftSectionIds = new Set(draftSections.docs.map(({ id }) => id));
-  const sectionsToSeed = savedPage.exists()
-    ? pageSections.docs.map((section) => ({ id: section.id, type: section.data().type, content: section.data().content }))
+  const sectionsToSeed = savedPage.exists
+    ? pageSections.docs.map((section, order) => ({
+        id: section.id,
+        type: section.data().type,
+        content: { ...section.data().content, order: section.data().content?.order ?? section.data().publishedOrder ?? order },
+      }))
     : sections.map((section, order) => { const { id, type, ...content } = section; return { id, type, content: { ...content, order: content.order ?? order } }; });
   for (const section of sectionsToSeed) {
     const order = section.content.order;
