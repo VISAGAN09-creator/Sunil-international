@@ -52,10 +52,7 @@ const Navbar = () => {
 
   const closeMobileMenu = () => {
     setMenuOpen(false);
-    const header = document.querySelector("header.nav");
-    if (header?.classList.contains("is-open")) {
-      header.classList.remove("is-open");
-    }
+    document.querySelector("header.nav")?.classList.remove("is-open");
     document.body.classList.remove("nav-locked");
   };
 
@@ -119,7 +116,7 @@ const Navbar = () => {
           type="button"
           aria-expanded={menuOpen}
           aria-controls="primary-nav"
-          aria-label="Toggle navigation menu"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? (

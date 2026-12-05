@@ -157,6 +157,7 @@
     opacity: 0;
     transform: scale(0.6);
   }
+
   100% {
     opacity: 1;
     transform: scale(1);
@@ -176,6 +177,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .hero-reveal__icon,
   .hero-reveal__icons {
     display: none;

@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe("corporate page routes", () => {
   it.each([
-    ["/", "Welcome to Sunil International", "Home"],
+    ["/", "Warehousing & cargo handling in Chennai", "Home"],
     ["/about", "About Sunil International", "About Us"],
     ["/warehouse-facilities", "Warehouse Facilities", "Warehouse Facilities"],
     ["/infrastructure", "Infrastructure & Operational Excellence", "Infrastructure"],
@@ -52,7 +52,7 @@ describe("corporate page routes", () => {
     expect(screen.getByRole("heading", { level: 1, name: "About Sunil International" })).toBeInTheDocument();
     window.history.back();
     await waitFor(() => expect(window.location.pathname).toBe("/"));
-    expect(screen.getByRole("heading", { level: 1, name: "Welcome to Sunil International" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Warehousing & cargo handling in Chennai" })).toBeInTheDocument();
   });
 
   it("closes the responsive menu after selecting a route", () => {
@@ -67,11 +67,12 @@ describe("corporate page routes", () => {
 
   it("toggles the mobile navigation menu and closes on Escape", () => {
     render(<MemoryRouter initialEntries={["/"]}><AppRoutes /></MemoryRouter>);
-    const toggle = screen.getByRole("button", { name: "Toggle navigation menu" });
+    const toggle = screen.getByRole("button", { name: "Open navigation menu" });
     const header = document.querySelector("header.nav")!;
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle).toHaveAttribute("aria-label", "Close navigation menu");
     expect(header).toHaveClass("is-open");
     expect(document.body).toHaveClass("nav-locked");
     fireEvent.keyDown(document, { key: "Escape" });
@@ -103,7 +104,7 @@ describe("corporate page routes", () => {
     render(<MemoryRouter initialEntries={["/"]}><AppRoutes /></MemoryRouter>);
 
     for (const [linkName, expectedHeading] of [
-      ["Request a Warehouse Quotation", "Contact Us"],
+      ["Enquire about storage", "Contact Us"],
       ["About the company", "About Sunil International"],
       ["Explore all warehouse facilities", "Warehouse Facilities"],
     ] as const) {

@@ -681,8 +681,7 @@ body:has(main.home-page) .nav {
   background: #ffffff;
   border-bottom: 1px solid rgb(255 255 255 / 70%);
   box-shadow: 0 8px 28px rgb(12 35 57 / 12%), inset 0 1px rgb(255 255 255 / 88%);
-  backdrop-filter: blur(18px) saturate(1.35);
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  /* Keep backdrop-filter unset so fixed mobile menu sheets position against the viewport, not .nav. */
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
 body:has(main.home-page) .nav__link { transition: color 220ms ease, transform 220ms ease; }
@@ -942,4 +941,156 @@ body:has(main.home-page) .nav__link:hover { transform: translateY(-1px); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Public pages: give the six-link navigation room before switching to its sheet. */
+@media (min-width: 64rem) and (max-width: 74.9375rem) {
+  .nav__links,
+  .nav__actions { display: none; }
+  .nav__toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--r-md);
+    background: var(--p-bg);
+    color: var(--p-ink);
+    cursor: pointer;
+  }
+  .nav.is-open .nav__links {
+    position: fixed;
+    inset: var(--nav) 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    overflow-y: auto;
+    padding: var(--s-4) clamp(16px, 5vw, 40px) 120px;
+    background: var(--p-bg);
+    z-index: 50;
+  }
+  .nav.is-open .nav__item { width: 100%; min-height: 56px; border-bottom: 1px solid var(--color-rule); }
+  .nav.is-open .nav__link { width: 100%; height: 56px; padding-inline: 0; font-size: 1.125rem; }
+  .nav.is-open .nav__actions {
+    position: fixed;
+    z-index: 51;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    padding: 16px clamp(16px, 5vw, 40px) calc(16px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-rule);
+    background: var(--p-bg);
+  }
+  .nav.is-open .nav__actions .btn { width: 100%; min-height: 48px; }
+}
+
+/* The home hero moves its photograph above the copy on phones, keeping both readable. */
+@media (max-width: 43.75rem) {
+  .home-page > .hero.hero--banner {
+    display: block;
+    min-height: 0;
+    padding: 0 0 24px;
+    overflow: hidden;
+    background: var(--p-bg);
+  }
+  .home-page .hero-banner__slides {
+    position: relative;
+    height: clamp(205px, 57vw, 320px);
+    inset: auto;
+  }
+  .home-page .hero-banner__slide img { object-position: center; }
+  .home-page .hero-banner__scrim {
+    background: linear-gradient(180deg, rgb(9 32 54 / 8%), rgb(9 32 54 / 24%));
+  }
+  .home-page .hero-banner__slides::after { display: none; }
+  .home-page .hero-banner__wrap {
+    width: 100%;
+    margin-top: 0;
+    padding: 0 clamp(16px, 5vw, 28px);
+  }
+  .home-page .hero-banner__content {
+    width: min(100%, 700px);
+    padding: 24px 0 0;
+    color: var(--p-ink);
+    text-align: left;
+    justify-items: start;
+    gap: 14px;
+    animation: none;
+  }
+  .home-page .hero.hero--banner h1 {
+    max-width: 18ch;
+    color: var(--p-ink);
+    font-size: clamp(1.9rem, 7.5vw, 2.75rem);
+    line-height: 1.08;
+    text-shadow: none;
+  }
+  .home-page .hero.hero--banner h1::after { margin: 16px auto 0; }
+  .home-page .hero.hero--banner .hero-banner__lead,
+  .home-page .hero.hero--banner .hero-banner__supporting {
+    color: var(--p-muted);
+    text-shadow: none;
+    text-align: left;
+  }
+  .home-page .hero-banner__actions { justify-content: flex-start; }
+  .home-page .hero-banner__controls {
+    top: auto;
+    right: 0;
+    bottom: 16px;
+    left: 0;
+    width: 100%;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 16px;
+    transform: none;
+    translate: none;
+    animation: none;
+  }
+  .home-page .hero-banner__arrow {
+    width: 44px;
+    height: 44px;
+    border-color: rgb(255 255 255 / 75%);
+    background: rgb(13 31 51 / 62%);
+  }
+  .home-page .hero-banner__dot { width: 10px; height: 10px; }
+  .home-page .hero-banner__dot.is-active { width: 24px; background: var(--p-action); }
+  .home-page .hero-banner__dots { min-height: 44px; gap: 10px; }
+}
+
+@media (min-width: 30rem) and (max-width: 39.9375rem) {
+  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Keep infrastructure data readable without making the page scroll sideways. */
+@media (max-width: 47.9375rem) {
+  .infrastructure-table-wrap { overflow: visible; border: 0; border-radius: 0; }
+  .infrastructure-table,
+  .infrastructure-table tbody { display: grid; gap: 12px; }
+  .infrastructure-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .infrastructure-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--r-lg);
+    background: var(--p-bg);
+  }
+  .infrastructure-table tbody tr:nth-child(even) { background: var(--p-surface); }
+  .infrastructure-table th,
+  .infrastructure-table td { min-width: 0; padding: 12px 16px; border: 0; font-size: var(--t-body); }
+  .infrastructure-table tbody th { padding-bottom: 4px; }
+  .infrastructure-table tbody td { padding-top: 0; color: var(--p-muted); }
+}
+
+@media (max-width: 23.4375rem) {
+  .nav__wordmark { max-width: 14ch; font-size: 0.875rem; }
+  .nav__brand { gap: var(--s-2); }
+  .nav__logo img { width: 42px; height: 42px; }
+  .home-page .hero-banner__content { padding-top: 20px; }
+  .home-page .hero.hero--banner h1 { font-size: 1.8rem; }
+  .gallery-categories { gap: 8px; }
+  .gallery-categories button { min-height: 44px; padding-inline: 12px; }
 }
