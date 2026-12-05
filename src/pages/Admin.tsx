@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { getIdTokenResult, sendEmailVerification, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import "@/admin-login.css";
 import { auth, firebaseConfigured } from "@/lib/firebase";
 import { AdminAuthProvider, useAdminAuth } from "@/auth/AdminAuth";
 import CmsPageView from "@/components/CmsPageView";
@@ -9,7 +10,7 @@ import {
   PAGE_LABELS, PAGE_SLUGS, SECTION_TYPES, deleteEnquiry, deleteGalleryItem,
   getAdminPage, getAdminPageStatuses, getAdminSectionCounts, getAdminSettings,
   importBuiltInGalleryItem, listAdminGallery,
-  listEnquiries, publishGalleryItem, publishPage, publishSettings,
+  listAllEnquiriesForExport, listEnquiries, publishGalleryItem, publishPage, publishSettings,
   saveGalleryDraft, savePageDraft, saveSettingsDraft, subscribeEnquiries, syncRemoteImageToProjectFolder, unpublishPage,
   updateEnquiryStatus, uploadCmsImage, uploadSiteLogo, createGalleryItems,
   type CmsSection, type ContentItem, type GalleryFields, type PageFields, type SiteSettings, type SectionData, type SectionType,
@@ -74,19 +75,29 @@ function AdminLogin() {
       }
     } finally { setBusy(false); }
   };
-  return <main className="admin-login"><section className="admin-login-card">
-    <Link to="/" className="admin-brand"><ManagedImage path={settings.logoStoragePath || undefined} src={settings.logoUrl || "/images/sunillogo.png"} alt="" />SUNIL INTERNATIONAL</Link>
-    <p className="eyebrow">Administrator access</p><h1>Sign in</h1>
-    <p className="admin-muted">Use the provisioned administrator account.</p>
-    {!firebaseConfigured && <Notice message="Firebase is not configured. Add the Firebase Web app values to .env, then restart the app." error />}
-    {user && !isAdmin && <Notice message="This signed-in account does not have the verified administrator claim." error />}
-    <form className="admin-form" onSubmit={submit}>
-      <label>Email<input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-      <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-      <button className="btn btn--primary" disabled={busy || !firebaseConfigured}>{busy ? "Signing in…" : "Sign in"}</button>
-    </form><Notice message={message} error={error} />
-    <Link className="admin-back" to="/">Return to website</Link>
-  </section></main>;
+  return <main className="admin-login">
+    <aside className="admin-login-brand-panel">
+      <Link to="/" className="admin-brand admin-login-brand">
+        <ManagedImage path={settings.logoStoragePath || undefined} src={settings.logoUrl || "/images/sunillogo.png"} alt="" />
+        <span>SUNIL INTERNATIONAL<small>Website CMS</small></span>
+      </Link>
+    </aside>
+    <section className="admin-login-panel" aria-labelledby="admin-login-title">
+      <div className="admin-login-content">
+        <h1 id="admin-login-title">Sign in</h1>
+        <p className="admin-login-description">Use the provisioned administrator account.</p>
+        {!firebaseConfigured && <Notice message="Firebase is not configured. Add the Firebase Web app values to .env, then restart the app." error />}
+        {user && !isAdmin && <Notice message="This signed-in account does not have the verified administrator claim." error />}
+        <form className="admin-form admin-login-form" onSubmit={submit}>
+          <label>Email<input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+          <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+          <button className="btn btn--primary" disabled={busy || !firebaseConfigured}>{busy ? "Signing in…" : "Sign in"}</button>
+        </form>
+        <Notice message={message} error={error} />
+        <Link className="admin-back admin-login-return" to="/">Return to website</Link>
+      </div>
+    </section>
+  </main>;
 }
 
 function RequireAdmin() {
@@ -772,7 +783,23 @@ function GalleryManager() {
 
 function EnquiryManager() {
   const [items, setItems] = useState<AdminEnquiryRecord[] | null>(null); const [error, setError] = useState(""); const [message, setMessage] = useState("");
+  const [exporting, setExporting] = useState(false);
   const refresh = () => listEnquiries().then((list) => setItems(list as AdminEnquiryRecord[])).catch(() => setError("Enquiries could not be loaded."));
+  const exportAsXls = async () => {
+    setExporting(true); setError(""); setMessage("");
+    try {
+      const enquiries = await listAllEnquiriesForExport() as AdminEnquiryRecord[];
+      if (!enquiries.length) { setMessage("No enquiries to export."); return; }
+      const rows = [["Enquiry ID", "Name", "Company", "Phone", "Email", "Goods type", "Storage duration", "Required space", "Message", "Status", "Email status", "Email sent to", "Email error"], ...enquiries.map((item) => [item.id, item.name, item.companyName, item.phone, item.email, item.goodsType, item.storageDuration, item.requiredSpace, item.message, item.status, item.emailStatus, item.emailSentTo, item.emailError])];
+      const xmlRows = rows.map((row) => `<Row>${row.map((cell) => `<Cell><Data ss:Type="String">${String(cell ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</Data></Cell>`).join("")}</Row>`).join("");
+      const workbook = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Enquiries"><Table>${xmlRows}</Table></Worksheet></Workbook>`;
+      const url = URL.createObjectURL(new Blob([workbook], { type: "application/vnd.ms-excel;charset=utf-8" }));
+      const link = document.createElement("a"); link.href = url; link.download = `sunil-international-enquiries-${new Date().toISOString().slice(0, 10)}.xls`; link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMessage(`Exported ${enquiries.length} enquiries.`);
+    } catch { setError("Enquiries could not be exported."); }
+    finally { setExporting(false); }
+  };
   useEffect(() => {
     let active = true;
     let unsubscribe: (() => void) | undefined;
@@ -791,7 +818,7 @@ function EnquiryManager() {
     }
     return () => { active = false; unsubscribe?.(); };
   }, []);
-  return <><header className="admin-heading"><div><p className="eyebrow">Incoming requests</p><h1>Enquiries</h1><p>Customer submissions are visible only to verified administrators.</p></div></header><Notice message={message} /><Notice message={error} error />
+  return <><header className="admin-heading admin-heading-row"><div><p className="eyebrow">Incoming requests</p><h1>Enquiries</h1><p>Customer submissions are visible only to verified administrators.</p></div><button className="btn btn--primary" type="button" onClick={exportAsXls} disabled={exporting}>Export as XLS</button></header><Notice message={message} /><Notice message={error} error />
     {!items ? <section className="admin-panel">Loading enquiries…</section> : !items.length ? <section className="admin-empty">No enquiries yet.</section> : <div className="admin-enquiry-list">{items.map((item) => <article className="admin-panel" key={item.id}><div className="admin-panel-head"><div><h2>{item.name}</h2><p>{item.companyName || "No company supplied"}</p></div><select aria-label={`Status for ${item.name}`} value={item.status} onChange={async (event) => { try { await updateEnquiryStatus(item.id, event.target.value); setMessage("Enquiry status updated."); await refresh(); } catch { setError("Status could not be updated."); } }}><option value="pending">Pending</option><option value="contacted">Contacted</option><option value="resolved">Resolved</option></select></div>
       <dl className="admin-enquiry-details"><div><dt>Phone</dt><dd><a href={`tel:${item.phone}`}>{item.phone || "—"}</a></dd></div><div><dt>Email</dt><dd><a href={`mailto:${item.email}`}>{item.email}</a></dd></div><div><dt>Goods</dt><dd>{item.goodsType || "—"}</dd></div><div><dt>Duration</dt><dd>{item.storageDuration || "—"}</dd></div><div><dt>Space</dt><dd>{item.requiredSpace || "—"}</dd></div><div><dt>Email alert</dt><dd>{item.emailStatus === "sent" ? `Sent to ${item.emailSentTo || "recipient"}` : item.emailStatus === "failed" ? `Failed: ${item.emailError || "SMTP error"}` : import.meta.env.VITE_ENQUIRY_ENDPOINT?.trim() ? "Dispatched via mail API" : "Pending backend trigger"}</dd></div><div className="wide"><dt>Message</dt><dd>{item.message || "—"}</dd></div></dl><button className="admin-text-button danger" onClick={async () => { if (!window.confirm("Delete this enquiry?")) return; try { await deleteEnquiry(item.id); setMessage("Enquiry deleted."); await refresh(); } catch { setError("Enquiry could not be deleted."); } }}>Delete enquiry</button>
     </article>)}</div>}

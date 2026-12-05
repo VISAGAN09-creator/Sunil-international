@@ -750,6 +750,8 @@ body:has(main.home-page) .nav__link:hover { transform: translateY(-1px); }
 .home-page .hero.hero--banner .btn--hero-ghost { color: #fff; background: transparent; border-color: rgb(255 255 255 / 78%); }
 .home-page .hero.hero--banner .btn--hero-ghost:hover { color: #fff; background: rgb(37 99 235 / 85%); border-color: #ffffff; }
 .home-page .hero-banner__controls {
+  transform: none;
+  translate: -50% 0;
   gap: 12px;
   padding: 0;
   border: 0;

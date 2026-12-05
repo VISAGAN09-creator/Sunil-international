@@ -436,6 +436,10 @@ export async function listEnquiries() {
   const result = await getDocs(query(collection(requireDb(), "enquiries"), orderBy("createdAt", "desc"), limit(100)));
   return result.docs.map((item) => ({ id: item.id, ...item.data() }));
 }
+export async function listAllEnquiriesForExport() {
+  const result = await getDocs(collection(requireDb(), "enquiries"));
+  return result.docs.map((item) => ({ id: item.id, ...item.data() }));
+}
 export function subscribeEnquiries(
   onUpdate: (items: Array<Record<string, unknown>>) => void,
   onError?: () => void,

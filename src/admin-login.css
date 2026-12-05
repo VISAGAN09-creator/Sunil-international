@@ -1,0 +1,125 @@
+/* Hallmark 2.0.0 | app screen | Sunil blue | sign-in form beside the company mark */
+/* Critique: use the real mark as the signature; keep the form direct and unboxed. */
+.admin-login {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  place-items: stretch;
+  padding: 0;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--font-body);
+}
+.admin-login-brand-panel {
+  display: grid;
+  place-items: center;
+  padding: clamp(32px, 7vw, 88px);
+  background: var(--p-inv-bg);
+  color: var(--p-inv-ink);
+}
+.admin-login-brand {
+  width: min(100%, 26rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  color: var(--p-inv-ink);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.15;
+  text-decoration: none;
+}
+.admin-login-brand img { width: 78px; height: 78px; object-fit: contain; }
+.admin-login-brand:hover { text-decoration: underline; text-underline-offset: 4px; }
+.admin-login-brand:active { opacity: 0.82; }
+.admin-login-brand small {
+  display: block;
+  margin-top: 8px;
+  color: var(--p-inv-muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+.admin-login-panel {
+  display: grid;
+  place-items: center;
+  padding: clamp(32px, 6vw, 88px);
+  background: var(--p-bg);
+}
+.admin-login-content { width: min(100%, 27rem); }
+.admin-login-content h1 {
+  min-width: 0;
+  max-width: 16ch;
+  margin: 0;
+  color: var(--p-ink);
+  font-size: clamp(2.25rem, 3.6vw, 3rem);
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.admin-login-description {
+  max-width: 42ch;
+  margin: 12px 0 0;
+  color: var(--p-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.admin-login-form {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 28px;
+}
+.admin-login-form label {
+  gap: 8px;
+  color: var(--p-ink);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.admin-login-form input {
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font: inherit;
+}
+.admin-login-form input:focus-visible,
+.admin-login-form button:focus-visible,
+.admin-login-brand:focus-visible,
+.admin-login-return:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.admin-login-form button {
+  width: 100%;
+  min-height: 54px;
+  justify-content: center;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--p-action);
+  color: var(--p-action-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-login-form button:hover:not(:disabled) { background: var(--p-inv-bg); }
+.admin-login-form button:active:not(:disabled) { transform: translateY(1px); }
+.admin-login-form button:disabled { background: var(--p-surface); color: var(--p-muted); cursor: not-allowed; }
+.admin-login-content .admin-notice { margin-top: 16px; }
+.admin-login-return {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 24px;
+  color: var(--p-action);
+  text-underline-offset: 3px;
+}
+.admin-login-return:hover,
+.admin-login-return:active { color: var(--p-inv-bg); }
+@media (max-width: 760px) {
+  .admin-login { grid-template-columns: minmax(0, 1fr); }
+  .admin-login-brand-panel { justify-content: start; padding: 20px clamp(24px, 6vw, 40px); }
+  .admin-login-brand { width: auto; flex-direction: row; align-items: center; gap: 16px; font-size: 1.125rem; }
+  .admin-login-brand img { width: 50px; height: 50px; }
+  .admin-login-brand small { margin-top: 4px; font-size: 0.875rem; }
+  .admin-login-panel { padding: clamp(32px, 7vh, 64px) clamp(24px, 6vw, 40px); }
+}
