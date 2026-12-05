@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe("corporate page routes", () => {
   it.each([
-    ["/", "Warehousing & cargo handling in Chennai", "Home"],
+    ["/", "Your Trusted Warehousing Partner in Chennai", "Home"],
     ["/about", "About Sunil International", "About Us"],
     ["/warehouse-facilities", "Warehouse Facilities", "Warehouse Facilities"],
     ["/infrastructure", "Infrastructure & Operational Excellence", "Infrastructure"],
@@ -52,7 +52,7 @@ describe("corporate page routes", () => {
     expect(screen.getByRole("heading", { level: 1, name: "About Sunil International" })).toBeInTheDocument();
     window.history.back();
     await waitFor(() => expect(window.location.pathname).toBe("/"));
-    expect(screen.getByRole("heading", { level: 1, name: "Warehousing & cargo handling in Chennai" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Your Trusted Warehousing Partner in Chennai" })).toBeInTheDocument();
   });
 
   it("closes the responsive menu after selecting a route", () => {
@@ -104,12 +104,12 @@ describe("corporate page routes", () => {
     render(<MemoryRouter initialEntries={["/"]}><AppRoutes /></MemoryRouter>);
 
     for (const [linkName, expectedHeading] of [
-      ["Enquire about storage", "Contact Us"],
+      ["Request a Warehouse Quotation", "Contact Us"],
       ["About the company", "About Sunil International"],
       ["Explore all warehouse facilities", "Warehouse Facilities"],
     ] as const) {
       fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("link", { name: "Home" }));
-      fireEvent.click(screen.getByRole("link", { name: linkName }));
+      fireEvent.click(screen.getAllByRole("link", { name: linkName })[0]);
       expect(screen.getByRole("heading", { level: 1, name: expectedHeading })).toBeInTheDocument();
     }
 

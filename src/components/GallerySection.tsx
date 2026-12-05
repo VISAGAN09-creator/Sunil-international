@@ -216,14 +216,18 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
   return (
     <section className={`section gallery-section${preview ? " gallery-section--preview" : ""}`} id="gallery" aria-labelledby="gallery-h">
       <div className="wrap">
-        <div className="section-head gallery-head">
-          <h2 id="gallery-h">{heading || (preview ? "Warehouse gallery" : "Warehouse and infrastructure photographs")}</h2>
-          <p>
-            {description || (hasCompanyPhotos
-              ? "Photographs of Sunil International’s warehouse bays, dock facilities, cargo handling, and premises."
-              : "Licensed warehouse reference photographs; they do not depict Sunil International premises.")}
-          </p>
-          {loadError && <p className="gallery-status" role="status">{loadError}</p>}
+        <div className="section-head gallery-head section-head--split">
+          <div>
+            <span className="section-eyebrow">{preview ? "Facility showcase" : "Categorized archive"}</span>
+            <h2 id="gallery-h">{heading || (preview ? "Warehouse gallery" : "Warehouse and infrastructure photographs")}</h2>
+            <p>
+              {description || (hasCompanyPhotos
+                ? "Photographs of Sunil International’s warehouse bays, dock facilities, cargo handling, and premises."
+                : "Licensed warehouse reference photographs; they do not depict Sunil International premises.")}
+            </p>
+            {loadError && <p className="gallery-status" role="status">{loadError}</p>}
+          </div>
+          {preview && <Link className="btn-link gallery-more" to="/gallery">View the gallery</Link>}
         </div>
         {!preview && (
           <nav className="gallery-categories" aria-label="Gallery categories">
@@ -259,7 +263,6 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
             </figure>
           ))}
         </div> : <p className="gallery-empty" role="status">{hasMore ? "No photographs in this loaded set. Load more images to continue checking this category." : "No published photographs in this category yet."}</p>}
-        {preview && <Link className="link gallery-more" to="/gallery">View the gallery</Link>}
       </div>
       <dialog
         className="gallery-lightbox"

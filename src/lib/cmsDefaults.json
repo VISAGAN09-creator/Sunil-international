@@ -1,68 +1,268 @@
 {
   "home": {
-    "pageTitle": "Welcome to Sunil International",
-    "pageDescription": "Welcome to Sunil International",
-    "metaTitle": "Public Warehouse in Chennai | Sunil International",
-    "metaDescription": "Explore covered warehouse space, open yard storage and cargo handling at Sunil International in Chennai. Approximately 100,000 sq. ft. of covered capacity in operation.",
+    "pageTitle": "Your Trusted Warehousing Partner in Chennai",
+    "pageDescription": "Secure storage, efficient cargo handling and dependable warehouse solutions designed to support your business operations.",
+    "metaTitle": "Sunil International Public Warehouse | Chennai Warehousing & Cargo Handling",
+    "metaDescription": "Explore approximately 100,000 sq. ft. of covered warehouse space in operation, open-yard storage and cargo handling at Puzhal and Manali, Chennai.",
     "sections": [
-      { "id": "hero", "type": "hero", "heading": "Warehousing & cargo handling in Chennai", "subheading": "Covered warehouse space and cargo-handling support in Puzhal and Manali.", "description": "Reliable warehousing. Efficient operations. Seamless logistics.", "imageUrl": "/images/warehouse/photo-08.webp", "altText": "Clear-span covered warehouse bay with painted floor markings at Sunil International, Chennai", "primaryButtonText": "Explore our facilities", "primaryButtonUrl": "/warehouse-facilities", "secondaryButtonText": "Request a quotation", "secondaryButtonUrl": "/contact" },
-      { "id": "intro", "type": "textImage", "heading": "Warehousing for Chennai’s supply chains", "description": "At Sunil International, we provide warehousing and cargo-handling solutions to support business supply chains.\n\nOur facilities in Chennai offer connectivity to Chennai Port, major Container Freight Stations, industrial hubs and road networks. We work with importers, exporters, manufacturers, traders and 3PL companies to discuss storage arrangements around their requirements." },
-      { "id": "services", "type": "featureCards", "heading": "Our Key Services", "description": "Storage and cargo-handling services for commercial requirements.", "items": [{ "title": "General warehousing and storage", "description": "Covered storage arrangements for commercial goods." }, { "title": "Cargo inward and outward management", "description": "Support for goods moving into and out of warehouse storage." }, { "title": "Container de-stuffing and stuffing", "description": "Container cargo handling support, subject to operational requirements." }, { "title": "Cross docking", "description": "Cargo transfer support based on the handling requirement." }, { "title": "Palletization", "description": "Palletization support for suitable cargo." }, { "title": "Break-bulk conversion", "description": "Break-bulk handling support for suitable cargo." }, { "title": "Loading and unloading", "description": "Cargo loading and unloading support." }, { "title": "Stock rework and inventory management", "description": "Stock rework and inventory support based on customer requirements." }, { "title": "Dedicated and customized warehouse solutions", "description": "Space and service arrangements discussed around operational needs." }] },
-      { "id": "capacity", "type": "statistics", "heading": "Warehouse capacity and reach", "items": [{ "value": "~100,000 sq. ft.", "title": "Covered capacity", "description": "In operation." }, { "value": "Puzhal & Manali", "title": "Chennai locations", "description": "Warehouse locations in Chennai, Tamil Nadu." }, { "value": "16+ years", "title": "Logistics experience", "description": "Experience serving warehouse and logistics requirements." }] },
-      { "id": "location", "type": "whyChooseUs", "heading": "A Chennai location advantage", "description": "Strategic locations connect warehouse operations with key logistics and business areas.", "items": [{ "title": "Chennai Port connectivity", "description": "Convenient connectivity to Chennai Port." }, { "title": "CFS proximity", "description": "Proximity to major Container Freight Stations." }, { "title": "Industrial hubs", "description": "Access to industrial and manufacturing hubs." }, { "title": "Road networks", "description": "Connectivity to major road and transport networks." }] },
-      { "id": "gallery", "type": "imageGallery", "heading": "Warehouse and operations", "description": "Browse published photographs from Sunil International." },
-      { "id": "contact", "type": "callToAction", "heading": "Request a warehouse quotation", "description": "Tell us about your cargo, required space and expected storage duration.", "buttonText": "Request a Warehouse Quotation", "buttonUrl": "/contact" }
+      {
+        "id": "hero",
+        "type": "hero",
+        "heading": "Your Trusted Warehousing Partner in Chennai",
+        "subheading": "Secure storage, efficient cargo handling and dependable warehouse solutions designed to support your business operations.",
+        "description": "Covered storage and open-yard capacity in Puzhal and Manali, backed by over 16 years of operational experience.",
+        "imageUrl": "/images/warehouse/photo-08.webp",
+        "altText": "Clear-span covered warehouse bay with painted floor markings at Sunil International, Chennai",
+        "primaryButtonText": "Explore Our Facilities",
+        "primaryButtonUrl": "/warehouse-facilities",
+        "secondaryButtonText": "Request a Warehouse Quotation",
+        "secondaryButtonUrl": "/contact"
+      },
+      {
+        "id": "intro",
+        "type": "textImage",
+        "heading": "Dependable warehousing built around Chennai’s supply chains",
+        "subheading": "Company overview",
+        "description": "Operating from Puzhal and Manali, Sunil International (Public Warehouse) supports importers, exporters, manufacturers, traders and 3PL companies across Chennai.\n\nOur facilities combine approximately 100,000 sq. ft. of covered storage, open-yard space and trained in-house handling teams to keep your cargo secure and ready for dispatch."
+      },
+      {
+        "id": "capacity",
+        "type": "statistics",
+        "heading": "Verified capacity, equipment and on-floor teams",
+        "items": [
+          { "value": "~100,000 sq. ft.", "title": "Covered Warehouse Capacity", "description": "In operation across Chennai." },
+          { "value": "16+ yrs", "title": "Logistics Experience", "description": "Serving trade and industry." },
+          { "value": "4", "title": "Industrial Forklifts", "description": "Dedicated material-handling fleet." },
+          { "value": "24", "title": "In-house Labour Personnel", "description": "Trained cargo-handling staff." },
+          { "value": "6", "title": "Shop-floor Supervisors", "description": "Active bay and inventory oversight." }
+        ]
+      },
+      {
+        "id": "services",
+        "type": "featureCards",
+        "heading": "Warehouse facilities & cargo handling",
+        "description": "Nine core warehousing and cargo-handling services supporting commercial operations in Chennai.",
+        "items": [
+          { "title": "General warehousing and storage", "description": "Covered storage arrangements for commercial and industrial goods." },
+          { "title": "Cargo inward and outward management", "description": "Systematic receiving, bay allocation and dispatch documentation." },
+          { "title": "Container de-stuffing and stuffing", "description": "Container cargo handling support aligned to operational requirements." },
+          { "title": "Cross docking", "description": "Direct cargo transfer between inbound and outbound vehicles." },
+          { "title": "Palletization", "description": "Unitized pallet preparation and wrapping for suitable cargo." },
+          { "title": "Break-bulk conversion", "description": "Segregation and conversion of bulk consignments into dispatch lots." },
+          { "title": "Loading and unloading", "description": "Dock-level and ground-level loading with forklifts and handling teams." },
+          { "title": "Stock rework and inventory management", "description": "Lot rework, stock verification and regular inventory reporting." },
+          { "title": "Dedicated and customized warehouse solutions", "description": "Space and service models tailored around your supply chain." }
+        ]
+      },
+      {
+        "id": "location",
+        "type": "whyChooseUs",
+        "heading": "Strategically positioned in Puzhal & Manali, Chennai",
+        "description": "Dual North Chennai locations connect warehouse operations directly to port gates, Container Freight Stations and industrial hubs.",
+        "items": [
+          { "title": "Chennai Port connectivity", "description": "Direct access for import and export consignments moving through Chennai Port." },
+          { "title": "CFS proximity", "description": "Close to major Container Freight Stations for faster container turnaround." },
+          { "title": "Industrial hubs", "description": "Convenient reach to North Chennai manufacturing belts and commercial corridors." },
+          { "title": "Major road networks", "description": "Connected to arterial freight routes supporting container cargo and ODC movement." }
+        ]
+      },
+      {
+        "id": "gallery",
+        "type": "imageGallery",
+        "heading": "Warehouse gallery",
+        "description": "Photographs of Sunil International’s warehouse bays, dock facilities, cargo handling and premises."
+      },
+      {
+        "id": "contact",
+        "type": "callToAction",
+        "heading": "Ready to discuss your warehouse requirements in Chennai?",
+        "description": "Share your cargo profile, required square footage and storage duration with our team.",
+        "buttonText": "Request a Warehouse Quotation",
+        "buttonUrl": "/contact"
+      }
     ]
   },
   "about": {
     "pageTitle": "About Sunil International",
-    "pageDescription": "A dependable Chennai warehousing partner with over 16 years of logistics experience.",
-    "metaTitle": "About Us | Sunil International Public Warehouse Chennai",
-    "metaDescription": "Learn about Sunil International, a Chennai public warehouse serving importers, exporters, manufacturers, traders and 3PL companies for over 16 years.",
+    "pageDescription": "A dependable partner for your warehousing, storage and cargo-handling requirements in Chennai.",
+    "metaTitle": "About Sunil International | Chennai Public Warehouse",
+    "metaDescription": "Learn about Sunil International Public Warehouse, a Chennai warehousing partner with over 16 years of logistics experience at Puzhal and Manali.",
     "sections": [
-      { "id": "profile", "type": "textImage", "heading": "A dependable warehousing partner", "description": "Sunil International (Public Warehouse) is a Chennai-based warehousing and logistics service provider committed to reliable, efficient and cost-effective storage solutions.\n\nWith over 16 years of logistics experience, we understand the importance of cargo handling, inventory accuracy and operational discipline. Our objective is to provide dependable warehouse infrastructure and flexible logistics support for changing business requirements.\n\nWe work with importers, exporters, manufacturers, traders and logistics companies, including 3PL providers, to discuss customized warehousing arrangements." },
-      { "id": "vision-mission", "type": "visionMission", "heading": "Our vision and mission", "items": [{ "title": "Our vision", "description": "To become one of the most trusted and preferred warehousing and logistics partners in South India through operational excellence, customer satisfaction and continuous infrastructure development." }, { "title": "Our mission", "description": "Deliver reliable and cost-effective warehousing solutions; maintain high standards of cargo safety and inventory management; provide flexible storage based on customer requirements; build long-term relationships through transparent business practices; and continuously improve operational efficiency and service quality." }] },
-      { "id": "values", "type": "featureCards", "heading": "Core values", "items": [{ "title": "Trust", "description": "Building dependable business relationships." }, { "title": "Integrity", "description": "Working through transparent business practices." }, { "title": "Commitment", "description": "Remaining attentive to customer requirements." }, { "title": "Safety", "description": "Giving attention to cargo and operational safety." }, { "title": "Efficiency", "description": "Supporting disciplined warehouse operations." }, { "title": "Customer satisfaction", "description": "Working to understand and serve customer requirements." }] },
-      { "id": "contact", "type": "callToAction", "heading": "Let’s build a better logistics partnership", "buttonText": "Talk to our team", "buttonUrl": "/contact" }
+      {
+        "id": "profile",
+        "type": "textImage",
+        "heading": "Dependable infrastructure backed by operational discipline",
+        "subheading": "Over 16 years in logistics",
+        "description": "Sunil International (Public Warehouse) is a Chennai-based warehousing and logistics service provider committed to reliable, efficient and cost-effective storage solutions.\n\nWith over 16 years of logistics experience, we understand the daily importance of careful cargo handling, inventory accuracy, clean floor organization and timely dispatches.\n\nOperating from Puzhal and Manali, we work closely with importers, exporters, manufacturers, traders and third-party logistics (3PL) providers to structure practical storage solutions."
+      },
+      {
+        "id": "vision-mission",
+        "type": "visionMission",
+        "heading": "Vision and mission",
+        "description": "Grounded in operational excellence, cargo safety and transparent commercial relationships.",
+        "items": [
+          { "value": "Our vision", "title": "A trusted warehousing partner in South India", "description": "To become one of the most trusted and preferred warehousing and logistics partners in South India through operational excellence, customer satisfaction and continuous infrastructure development." },
+          { "value": "Our mission", "title": "Reliable, flexible and transparent warehousing", "description": "Deliver reliable and cost-effective warehousing solutions; maintain high standards of cargo safety and inventory management; provide flexible storage based on customer requirements; build long-term relationships through transparent business practices; and continually improve operational efficiency." }
+        ]
+      },
+      {
+        "id": "values",
+        "type": "featureCards",
+        "heading": "Core values",
+        "items": [
+          { "title": "Trust", "description": "Building dependable long-term client relationships through consistent execution." },
+          { "title": "Integrity", "description": "Conducting every commercial and operational engagement transparently." },
+          { "title": "Commitment", "description": "Staying responsive to customer cargo schedules and space demands." },
+          { "title": "Safety", "description": "Maintaining active premises security, CCTV oversight and orderly bay handling." },
+          { "title": "Efficiency", "description": "Driving disciplined inward, storage and outward turnaround across all bays." },
+          { "title": "Customer satisfaction", "description": "Aligning storage arrangements around real supply chain requirements." }
+        ]
+      },
+      {
+        "id": "contact",
+        "type": "callToAction",
+        "heading": "Let’s build a better logistics partnership",
+        "description": "Talk to our team about your cargo, space requirements and storage schedule in Chennai.",
+        "buttonText": "Request a Warehouse Quotation",
+        "buttonUrl": "/contact"
+      }
     ]
   },
   "warehouse-facilities": {
     "pageTitle": "Warehouse Facilities",
-    "pageDescription": "Covered and open-yard storage at Puzhal and Manali, Chennai, for diverse cargo requirements.",
-    "metaTitle": "Warehouse Storage in Chennai | Sunil International Facilities",
-    "metaDescription": "Explore approximately 100,000 sq. ft. of covered warehouse capacity in operation, additional open yard storage, and five storage solutions in Chennai.",
+    "pageDescription": "Spacious, secure and strategically located warehousing facilities in Puzhal and Manali, Chennai.",
+    "metaTitle": "Warehouse Facilities | Sunil International Public Warehouse Chennai",
+    "metaDescription": "Explore approximately 100,000 sq. ft. of covered warehouse capacity in operation, additional open-yard storage and five storage solutions in Chennai.",
     "sections": [
-      { "id": "capacity", "type": "statistics", "heading": "Warehouse capacity in operation", "description": "Covered warehouse space and additional open-yard storage support a range of storage requirements.", "items": [{ "value": "~100,000 sq. ft.", "title": "Covered storage", "description": "Capacity in operation." }, { "value": "Additional", "title": "Open-yard storage", "description": "Outdoor storage space for suitable cargo." }, { "value": "Puzhal & Manali", "title": "Chennai locations", "description": "Facilities located in Chennai, Tamil Nadu." }] },
-      { "id": "highlights", "type": "featureCards", "heading": "Facility highlights", "items": [{ "title": "Port and CFS connectivity", "description": "Convenient connectivity to Chennai Port and major CFS locations." }, { "title": "Cargo handling teams", "description": "Dedicated cargo-handling and operational teams." }, { "title": "Flexible storage periods", "description": "Short-term and long-term storage arrangements." }, { "title": "Dedicated space", "description": "Warehouse space arranged around customer requirements." }] },
-      { "id": "solutions", "type": "featureCards", "heading": "Storage solutions", "description": "The suitability of each arrangement depends on cargo characteristics and operational requirements.", "items": [{ "title": "General Storage", "description": "Organized storage for raw materials, finished goods and industrial products." }, { "title": "Bulk Cargo Storage", "description": "Facilities for suitable bulk cargo and large-volume material handling." }, { "title": "Container Cargo Storage", "description": "Storage and handling support for imported and exported container cargo." }, { "title": "Dedicated Warehouse Space", "description": "Customized storage areas based on client requirements and operational volumes." }, { "title": "Open Yard Storage", "description": "Outdoor storage solutions for suitable industrial materials and oversized cargo." }] },
-      { "id": "contact", "type": "callToAction", "heading": "Looking for warehouse space in Chennai?", "description": "Discuss your cargo, space and storage period with our team.", "buttonText": "Request a Warehouse Quotation", "buttonUrl": "/contact" }
+      {
+        "id": "capacity",
+        "type": "statistics",
+        "heading": "Warehouse capacity in operation",
+        "description": "Covered warehouse space and additional open-yard storage support a wide range of commercial cargo requirements.",
+        "items": [
+          { "value": "~100,000 sq. ft.", "title": "Covered storage", "description": "Capacity in operation." },
+          { "value": "Additional", "title": "Open-yard storage", "description": "Paved outdoor storage for suitable cargo." },
+          { "value": "Puzhal & Manali", "title": "Chennai locations", "description": "Strategic North Chennai facilities." }
+        ]
+      },
+      {
+        "id": "highlights",
+        "type": "featureCards",
+        "heading": "Facility highlights",
+        "items": [
+          { "title": "Port & CFS connectivity", "description": "Convenient connectivity to Chennai Port and major Container Freight Stations." },
+          { "title": "Dedicated handling teams", "description": "In-house operational teams with 24 labour personnel and 6 shop-floor supervisors." },
+          { "title": "Flexible storage periods", "description": "Short-term and long-term storage arrangements tailored to volume." },
+          { "title": "Dedicated space", "description": "Warehouse bays arranged around customer requirements." }
+        ]
+      },
+      {
+        "id": "solutions",
+        "type": "featureCards",
+        "heading": "Five storage solutions",
+        "description": "Storage arrangements are tailored to cargo characteristics and operational requirements.",
+        "items": [
+          { "title": "General Storage", "description": "Organized indoor storage for raw materials, finished goods and industrial products." },
+          { "title": "Bulk Cargo Storage", "description": "Dedicated floor-marked bays for bulk bags, drums and large-volume material handling." },
+          { "title": "Container Cargo Storage", "description": "De-stuffing, stuffing and organized storage support for containerised cargo." },
+          { "title": "Dedicated Warehouse Space", "description": "Customized storage allocations based on client volume and operational workflows." },
+          { "title": "Open Yard Storage", "description": "Paved exterior yard space for suitable industrial materials and oversized cargo." }
+        ]
+      },
+      {
+        "id": "contact",
+        "type": "callToAction",
+        "heading": "Looking for reliable warehouse space in Chennai?",
+        "description": "Share your cargo, required square footage and expected storage duration to request a quotation.",
+        "buttonText": "Request a Warehouse Quotation",
+        "buttonUrl": "/contact"
+      }
     ]
   },
   "infrastructure": {
     "pageTitle": "Infrastructure & Operational Excellence",
-    "pageDescription": "Warehouse infrastructure and resources supporting cargo handling in Chennai.",
+    "pageDescription": "Built to handle your business needs with covered space, material-handling equipment and experienced in-house personnel.",
     "metaTitle": "Warehouse Infrastructure in Chennai | Sunil International",
     "metaDescription": "Review covered warehouse space, forklifts, manpower, CCTV, burglar alarm and Chennai location advantages at Sunil International.",
     "sections": [
-      { "id": "overview", "type": "customContent", "heading": "Built to handle your business needs", "description": "Strong infrastructure and experienced manpower support efficient warehousing operations. Facilities are supported by material-handling equipment, personnel and security systems." },
-      { "id": "specifications", "type": "statistics", "heading": "Infrastructure highlights", "description": "Current facility and operational details.", "items": [{ "title": "Covered storage", "value": "Approx. 100,000 sq. ft.", "description": "In operation." }, { "title": "Open yard", "value": "Additional", "description": "Additional storage space." }, { "title": "Forklifts", "value": "4", "description": "Four forklifts." }, { "title": "Operational manpower", "value": "24", "description": "In-house labour personnel." }, { "title": "Supervisory team", "value": "6", "description": "Shop-floor supervisors." }, { "title": "Security", "value": "CCTV & burglar alarm", "description": "CCTV surveillance and burglar alarm." }, { "title": "Security personnel", "value": "Guarded premises", "description": "Security personnel at the premises." }, { "title": "Vehicle movement", "value": "Dedicated areas", "description": "Truck parking and movement areas." }, { "title": "Material handling", "value": "Cargo equipment", "description": "Loading, unloading and cargo-shifting equipment." }] },
-      { "id": "safety", "type": "whyChooseUs", "heading": "Safety and security", "description": "Safety and operating procedures include the following measures.", "items": [{ "title": "CCTV surveillance and burglar alarm", "description": "Security systems at the premises." }, { "title": "Guarded premises", "description": "Security personnel support site security." }, { "title": "Cargo organization", "description": "Organized storage and cargo segregation." }, { "title": "Inward and outward records", "description": "Systematic cargo documentation." }, { "title": "Stock monitoring", "description": "Stock monitoring and inventory reporting." }, { "title": "Experienced supervision", "description": "Shop-floor supervisors and trained warehouse personnel." }] },
-      { "id": "location", "type": "featureCards", "heading": "Strategic location advantage", "description": "Puzhal and Manali locations connect warehouse operations with major logistics and business areas in Chennai.", "items": [{ "title": "Chennai Port", "description": "Connectivity to Chennai Port." }, { "title": "Container Freight Stations", "description": "Proximity to major CFS locations." }, { "title": "Road and transport networks", "description": "Access to major road and transport networks." }, { "title": "Industrial and manufacturing hubs", "description": "Connectivity to industrial and manufacturing hubs." }, { "title": "Container cargo and ODC", "description": "Infrastructure suitable for container cargo and ODC support, subject to operational requirements." }] },
-      { "id": "contact", "type": "callToAction", "heading": "Ask about our warehouse infrastructure", "description": "Contact us to discuss your cargo and operational requirements.", "buttonText": "Enquire about storage", "buttonUrl": "/contact" }
+      {
+        "id": "overview",
+        "type": "customContent",
+        "heading": "Built to handle your business needs",
+        "description": "Strong infrastructure and experienced in-house personnel drive dependable warehousing operations. Our facilities are equipped with forklifts, dedicated truck bays, systematic inventory monitoring and 24/7 security oversight."
+      },
+      {
+        "id": "specifications",
+        "type": "statistics",
+        "heading": "Infrastructure highlights",
+        "description": "Verified facility specifications and dedicated operational resources in Chennai.",
+        "items": [
+          { "title": "Covered storage", "value": "Approx. 100,000 sq. ft.", "description": "In operation." },
+          { "title": "Open yard", "value": "Additional", "description": "Outdoor storage space." },
+          { "title": "Forklifts", "value": "4", "description": "Industrial forklifts." },
+          { "title": "Operational manpower", "value": "24", "description": "In-house labour personnel." },
+          { "title": "Supervisory team", "value": "6", "description": "Shop-floor supervisors." },
+          { "title": "Security", "value": "CCTV & burglar alarm", "description": "Continuous surveillance and alarm protection." },
+          { "title": "Security personnel", "value": "Guarded premises", "description": "Dedicated site access monitoring." },
+          { "title": "Vehicle movement", "value": "Dedicated areas", "description": "Truck parking and maneuvering bays." },
+          { "title": "Material handling", "value": "Cargo equipment", "description": "Loading, unloading and cargo-shifting equipment." }
+        ]
+      },
+      {
+        "id": "safety",
+        "type": "whyChooseUs",
+        "heading": "Safety and security",
+        "description": "Operating procedures prioritize cargo protection and inventory accountability.",
+        "items": [
+          { "title": "CCTV surveillance and burglar alarm", "description": "Continuous premises monitoring across storage bays and entry points." },
+          { "title": "Guarded premises", "description": "Dedicated on-site security personnel managing access control." },
+          { "title": "Cargo organization", "description": "Floor-marked bays and clear segregation by client and lot." },
+          { "title": "Inward and outward records", "description": "Systematic cargo documentation on every receipt and dispatch." },
+          { "title": "Stock monitoring", "description": "Regular bay checks and structured inventory reporting." },
+          { "title": "Experienced supervision", "description": "Six shop-floor supervisors and trained in-house personnel." }
+        ]
+      },
+      {
+        "id": "location",
+        "type": "featureCards",
+        "heading": "Strategic location advantage",
+        "description": "Puzhal and Manali locations connect warehouse operations directly to major Chennai logistics corridors.",
+        "items": [
+          { "title": "Chennai Port", "description": "Convenient connectivity to Chennai Port." },
+          { "title": "Container Freight Stations", "description": "Proximity to major CFS locations." },
+          { "title": "Road and transport networks", "description": "Access to major road and freight corridors." },
+          { "title": "Industrial and manufacturing hubs", "description": "Direct reach to industrial and manufacturing belts." },
+          { "title": "Container cargo and ODC", "description": "Infrastructure suitable for container cargo and ODC support, subject to operational requirements." }
+        ]
+      },
+      {
+        "id": "contact",
+        "type": "callToAction",
+        "heading": "Ask about our warehouse infrastructure",
+        "description": "Contact us to discuss your cargo handling, space and operational requirements.",
+        "buttonText": "Request a Warehouse Quotation",
+        "buttonUrl": "/contact"
+      }
     ]
   },
   "gallery": {
     "pageTitle": "Gallery",
-    "pageDescription": "A glimpse into our warehouse facilities and operations.",
+    "pageDescription": "A glimpse into our warehouse facilities, infrastructure, cargo handling and day-to-day operations.",
     "metaTitle": "Warehouse Gallery | Sunil International Chennai",
     "metaDescription": "Browse categorized warehouse, dock bay, cargo handling, and premises photographs from Sunil International.",
-    "sections": [{ "id": "gallery", "type": "imageGallery", "heading": "A glimpse into our operations", "description": "Browse published photographs of warehouse facilities, infrastructure, cargo handling and day-to-day operations." }, { "id": "contact", "type": "callToAction", "heading": "Ask about our facilities", "buttonText": "Enquire about storage", "buttonUrl": "/contact" }]
+    "sections": [
+      { "id": "gallery", "type": "imageGallery", "heading": "Warehouse and infrastructure photographs", "description": "Browse published photographs of Sunil International’s warehouse bays, dock facilities, cargo handling and operations." },
+      { "id": "contact", "type": "callToAction", "heading": "Want to inspect our Chennai facilities in person?", "description": "Schedule a site visit at our Puzhal or Manali warehouses or request a storage quotation.", "buttonText": "Request a Warehouse Quotation", "buttonUrl": "/contact" }
+    ]
   },
   "contact": {
     "pageTitle": "Contact Us",
-    "pageDescription": "Let’s build a better logistics partnership. Tell us your warehouse requirements.",
+    "pageDescription": "Let’s build a better logistics partnership. Share your storage needs with our Chennai warehousing team.",
     "metaTitle": "Contact Sunil International | Chennai Warehouse Enquiry",
     "metaDescription": "Request a quotation for warehouse space in Chennai. Contact Sunil International Public Warehouse at Puzhal and Manali.",
-    "sections": [{ "id": "intro", "type": "customContent", "heading": "Looking for reliable warehouse space in Chennai?", "description": "Whether you require short-term storage, long-term warehousing, dedicated warehouse space or cargo-handling support, our team can discuss your requirements and suitable options." }, { "id": "contact", "type": "contactInformation", "heading": "Get in touch", "items": [{ "title": "Locations", "description": "Puzhal and Manali, Chennai, Tamil Nadu, India." }, { "title": "Address", "description": "Shed A2/A3, Puzhal Village, Madhavaram, Chennai – 600066." }, { "title": "Managing Director", "description": "K. Sunil Karunakaran" }, { "title": "Website", "description": "www.sunil-international.com" }] }]
+    "sections": [
+      { "id": "intro", "type": "customContent", "heading": "Looking for reliable warehouse space in Chennai?", "description": "Whether you require short-term storage, long-term warehousing, dedicated warehouse space or cargo-handling support, our team can discuss your requirements and suitable options." },
+      { "id": "contact", "type": "contactInformation", "heading": "Get in touch", "items": [{ "title": "Locations", "description": "Puzhal and Manali, Chennai, Tamil Nadu, India." }, { "title": "Address", "description": "Shed A2/A3, Puzhal Village, Madhavaram, Chennai – 600066." }, { "title": "Managing Director", "description": "K. Sunil Karunakaran" }, { "title": "Website", "description": "www.sunil-international.com" }] }
+    ]
   }
 }

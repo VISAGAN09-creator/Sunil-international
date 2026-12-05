@@ -1,11 +1,21 @@
+import { Anchor, Building2, Container, Forklift, Route, ShieldCheck, Users, Warehouse } from "lucide-react";
+import AnimatedCounter from "@/components/AnimatedCounter";
 import ContactCTA from "@/components/ContactCTA";
 import PageBanner from "@/components/PageBanner";
 import PageMeta from "@/components/PageMeta";
+import ScrollReveal from "@/components/ScrollReveal";
 import SecuritySection from "@/components/SecuritySection";
+
+const keyMetrics = [
+  { icon: Warehouse, value: 100000, prefix: "~", suffix: " sq. ft.", label: "Covered Storage in Operation" },
+  { icon: Forklift, value: 4, prefix: "", suffix: "", label: "Industrial Forklifts" },
+  { icon: Users, value: 24, prefix: "", suffix: "", label: "In-house Labour Personnel" },
+  { icon: ShieldCheck, value: 6, prefix: "", suffix: "", label: "Shop-floor Supervisors" },
+] as const;
 
 const infrastructure = [
   ["Covered storage", "Approx. 100,000 sq. ft. in operation"],
-  ["Open yard", "Additional storage space"],
+  ["Open yard", "Additional outdoor storage space"],
   ["Forklifts", "4 forklifts"],
   ["Operational manpower", "24 in-house labour personnel"],
   ["Supervisory team", "6 shop-floor supervisors"],
@@ -13,28 +23,107 @@ const infrastructure = [
   ["Security personnel", "Guarded premises"],
   ["Vehicle movement", "Dedicated truck parking and movement areas"],
   ["Material handling", "Loading, unloading and cargo-shifting equipment"],
-];
+] as const;
+
+const locationAdvantages = [
+  { icon: Anchor, title: "Chennai Port", detail: "Convenient connectivity to Chennai Port for import and export flows." },
+  { icon: Container, title: "Container Freight Stations", detail: "Proximity to major CFS locations supporting container turnaround." },
+  { icon: Route, title: "Road & transport networks", detail: "Access to major road and freight corridors across Tamil Nadu." },
+  { icon: Building2, title: "Industrial & manufacturing hubs", detail: "Direct reach to North Chennai industrial and manufacturing belts." },
+] as const;
 
 const Infrastructure = () => (
   <>
-    <PageMeta title="Warehouse Infrastructure in Chennai | Sunil International" description="Review warehouse capacity, forklifts, operational manpower, security and vehicle movement facilities at Sunil International Public Warehouse." />
-    <PageBanner title="Infrastructure & Operational Excellence" description="Built to handle your business needs with warehouse space, handling equipment and experienced personnel." />
-    <section className="section infrastructure-table-section"><div className="wrap">
-      <div className="section-head"><h2>Infrastructure highlights</h2><p>Facility specifications and operational resources.</p></div>
-      <div className="infrastructure-table-wrap"><table className="infrastructure-table"><thead><tr><th scope="col">Infrastructure</th><th scope="col">Details</th></tr></thead><tbody>{infrastructure.map(([name, detail]) => <tr key={name}><th scope="row">{name}</th><td>{detail}</td></tr>)}</tbody></table></div>
-    </div></section>
-    <SecuritySection />
-    <section className="section location-section"><div className="wrap">
-      <div className="section-head"><h2>Strategic location advantage</h2><p>Locations in Puzhal and Manali connect warehouse operations with Chennai’s logistics and industrial network.</p></div>
-      <div className="facility-highlights">
-        <article><h3>Chennai Port</h3><p>Connectivity to Chennai Port.</p></article>
-        <article><h3>Container Freight Stations</h3><p>Proximity to major CFS locations.</p></article>
-        <article><h3>Road and transport networks</h3><p>Access to road and transport networks.</p></article>
-        <article><h3>Industrial and manufacturing hubs</h3><p>Connectivity to industrial and manufacturing hubs.</p></article>
+    <PageMeta
+      title="Warehouse Infrastructure in Chennai | Sunil International"
+      description="Review covered warehouse capacity, forklifts, operational manpower, security systems and vehicle movement facilities at Sunil International Public Warehouse."
+    />
+    <PageBanner
+      eyebrow="Facility specifications"
+      title="Infrastructure & Operational Excellence"
+      description="Built to handle your business needs with covered space, material-handling equipment and experienced in-house personnel."
+    />
+
+    <section className="section infra-metrics-section">
+      <div className="wrap">
+        <div className="infra-metrics-grid">
+          {keyMetrics.map(({ icon: Icon, value, prefix, suffix, label }) => (
+            <article className="infra-metric-card" key={label}>
+              <span className="icon-badge" aria-hidden="true">
+                <Icon size={22} strokeWidth={1.8} />
+              </span>
+              <p className="infra-metric-card__value">
+                <AnimatedCounter end={value} prefix={prefix} suffix={suffix} />
+              </p>
+              <h3>{label}</h3>
+            </article>
+          ))}
+        </div>
       </div>
-      <p className="storage-note">Infrastructure is suitable for container cargo and ODC support, subject to operational requirements.</p>
-    </div></section>
-    <ContactCTA title="Ask about our warehouse infrastructure" description="Contact us to discuss your cargo and operational requirements." />
+    </section>
+
+    <section className="section infrastructure-table-section">
+      <div className="wrap">
+        <div className="section-head">
+          <span className="section-eyebrow">Resource breakdown</span>
+          <h2>Infrastructure highlights</h2>
+          <p>Verified facility specifications and dedicated operational resources in Chennai.</p>
+        </div>
+        <ScrollReveal>
+          <div className="infrastructure-table-wrap">
+            <table className="infrastructure-table">
+              <thead>
+                <tr>
+                  <th scope="col">Infrastructure</th>
+                  <th scope="col">Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                {infrastructure.map(([name, detail]) => (
+                  <tr key={name}>
+                    <th scope="row">{name}</th>
+                    <td>{detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ScrollReveal>
+      </div>
+    </section>
+
+    <SecuritySection />
+
+    <section className="section location-section">
+      <div className="wrap">
+        <div className="section-head">
+          <span className="section-eyebrow">Chennai connectivity</span>
+          <h2>Strategic location advantage</h2>
+          <p>Locations in Puzhal and Manali connect warehouse operations with Chennai’s key logistics and industrial network.</p>
+        </div>
+        <ScrollReveal>
+          <div className="facility-highlights">
+            {locationAdvantages.map(({ icon: Icon, title, detail }) => (
+              <article key={title}>
+                <span className="icon-badge icon-badge--soft" aria-hidden="true">
+                  <Icon size={20} strokeWidth={1.8} />
+                </span>
+                <h3>{title}</h3>
+                <p>{detail}</p>
+              </article>
+            ))}
+          </div>
+        </ScrollReveal>
+        <p className="storage-note">
+          Infrastructure is suitable for container cargo and ODC support, subject to operational requirements.
+        </p>
+      </div>
+    </section>
+
+    <ContactCTA
+      title="Ask about our warehouse infrastructure"
+      description="Contact us to discuss your cargo handling, space and operational requirements."
+    />
   </>
 );
 

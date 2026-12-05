@@ -1,26 +1,38 @@
-import { Cctv, ClipboardCheck, ShieldCheck } from "lucide-react";
+import { ArrowRight, Cctv, ClipboardCheck, ShieldCheck, Truck } from "lucide-react";
+import { Link } from "react-router-dom";
+import ScrollReveal from "@/components/ScrollReveal";
 
 const protections = [
-  { icon: Cctv, title: "CCTV surveillance and burglar alarm", detail: "Security systems at the premises." },
-  { icon: ShieldCheck, title: "Guarded premises", detail: "Security personnel support site security." },
-  { icon: ClipboardCheck, title: "Cargo organization", detail: "Organized cargo storage and segregation." },
-  { icon: ClipboardCheck, title: "Inward and outward records", detail: "Systematic cargo documentation." },
-  { icon: ClipboardCheck, title: "Stock monitoring", detail: "Stock monitoring and inventory reporting." },
-  { icon: ShieldCheck, title: "Experienced supervision", detail: "Six shop-floor supervisors and in-house operational personnel." },
-];
+  { icon: Cctv, title: "CCTV surveillance and burglar alarm", detail: "Continuous premises monitoring across storage bays and entry points." },
+  { icon: ShieldCheck, title: "Guarded premises", detail: "Dedicated on-site security personnel managing access control." },
+  { icon: ClipboardCheck, title: "Cargo organization", detail: "Floor-marked bays and clear segregation by client and lot." },
+  { icon: ClipboardCheck, title: "Inward and outward records", detail: "Systematic cargo documentation on every receipt and dispatch." },
+  { icon: ClipboardCheck, title: "Stock monitoring", detail: "Regular bay checks and structured inventory reporting." },
+  { icon: Truck, title: "Dedicated truck bays & handling", detail: "Four forklifts, dedicated truck movement lanes and six shop-floor supervisors." },
+] as const;
 
-const SecuritySection = () => (
+interface SecuritySectionProps {
+  showLink?: boolean;
+}
+
+const SecuritySection = ({ showLink = false }: SecuritySectionProps) => (
   <section className="section infrastructure-section" id="infrastructure" aria-labelledby="infrastructure-h">
-    <div className="wrap grid grid--top">
-      <div className="span-5 infrastructure-copy">
+    <div className="wrap infrastructure-split">
+      <ScrollReveal className="infrastructure-copy">
         <div className="section-head">
-          <h2 id="infrastructure-h">Safety and security</h2>
-          <p>Security systems, organized cargo handling and systematic documentation support warehouse operations.</p>
+          <span className="section-eyebrow">Infrastructure &amp; safety</span>
+          <h2 id="infrastructure-h">Disciplined premises security and material handling</h2>
+          <p>
+            Trained in-house teams, handling equipment and documented bay controls keep cargo protected throughout its
+            storage cycle.
+          </p>
         </div>
         <ul className="protection-list">
           {protections.map(({ icon: Icon, title, detail }) => (
             <li key={title}>
-              <Icon aria-hidden="true" strokeWidth={1.7} />
+              <span className="icon-badge icon-badge--soft" aria-hidden="true">
+                <Icon size={19} strokeWidth={1.8} />
+              </span>
               <div>
                 <h3>{title}</h3>
                 <p>{detail}</p>
@@ -28,20 +40,27 @@ const SecuritySection = () => (
             </li>
           ))}
         </ul>
-      </div>
-      <figure className="security-photo span-6 start-7">
-        <img
-          src="/images/warehouse/photo-10.webp"
-          width={765}
-          height={1020}
-          alt="CCTV surveillance cameras and high-bay LED lighting inside Sunil International warehouse"
-          loading="lazy"
-          decoding="async"
-          data-source="company"
-          data-subject="warehouse"
-        />
-        <figcaption>High-bay warehouse lighting and CCTV surveillance at Sunil International.</figcaption>
-      </figure>
+        {showLink && (
+          <Link className="btn-link infrastructure-link" to="/infrastructure">
+            <span>View full infrastructure specifications</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        )}
+      </ScrollReveal>
+      <ScrollReveal className="infrastructure-media" delay={0.08}>
+        <figure className="media-frame">
+          <img
+            src="/images/warehouse/photo-10.webp"
+            width={960}
+            height={720}
+            alt="High-bay steel truss warehouse ceiling equipped with LED lighting and CCTV surveillance cameras"
+            loading="lazy"
+            decoding="async"
+            data-source="company"
+            data-subject="warehouse"
+          />
+        </figure>
+      </ScrollReveal>
     </div>
   </section>
 );

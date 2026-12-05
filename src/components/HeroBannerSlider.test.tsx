@@ -1,13 +1,14 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import HeroBannerSlider from "@/components/HeroBannerSlider";
 
-const defaultSlides = [
-  { imageUrl: "/images/warehouse/photo-08.webp", altText: "Warehouse bay" },
+const slides = [
+  { title: "Slide 1", imageUrl: "/images/warehouse/photo-08.webp", altText: "Warehouse bay 1" },
+  { title: "Slide 2", imageUrl: "/images/warehouse/photo-05.webp", altText: "Warehouse bay 2" },
 ];
 
-describe("HeroBannerSlider tagline reveal", () => {
+describe("HeroBannerSlider", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal(
@@ -30,69 +31,39 @@ describe("HeroBannerSlider tagline reveal", () => {
     vi.unstubAllGlobals();
   });
 
-  it("plays Stage 1 (7 pixel icons), Stage 2 (typewriter + ghosting), and holds in Stage 3 while keeping CTAs usable", () => {
+  it("renders headline, CTAs, and switches background slides via controls", () => {
     const { container } = render(
       <MemoryRouter>
         <HeroBannerSlider
-          heading="Warehousing & cargo handling in Chennai"
-          subheading="Covered warehouse space and cargo-handling support in Puzhal and Manali."
+          heading="Your Trusted Warehousing Partner in Chennai"
+          subheading="Secure storage, efficient cargo handling and dependable warehouse solutions."
           primaryButtonText="Explore Our Facilities"
           primaryButtonUrl="/warehouse-facilities"
-          secondaryButtonText="Request a quotation"
+          secondaryButtonText="Request a Warehouse Quotation"
           secondaryButtonUrl="/contact"
-          slides={defaultSlides}
+          slides={slides}
         />
       </MemoryRouter>,
     );
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Warehousing & cargo handling in Chennai" }),
+      screen.getByRole("heading", { level: 1, name: "Your Trusted Warehousing Partner in Chennai" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Explore Our Facilities" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Request a quotation" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Explore Our Facilities" })).toHaveAttribute("href", "/warehouse-facilities");
+    expect(screen.getByRole("link", { name: "Request a Warehouse Quotation" })).toHaveAttribute("href", "/contact");
 
-    const svgs = container.querySelectorAll(".hero-reveal__icon svg");
-    expect(svgs).toHaveLength(7);
-    svgs.forEach((svg) => {
-      expect(svg).toHaveAttribute("viewBox", "0 0 12 12");
-      expect(svg).toHaveAttribute("shape-rendering", "crispEdges");
-    });
+    const slideEls = container.querySelectorAll(".hero-banner__slide");
+    expect(slideEls).toHaveLength(2);
+    expect(slideEls[0]).toHaveClass("is-active");
 
-    // Stage 1: icons pop in sequentially before typing starts
-    expect(container.querySelectorAll(".hero-reveal__icon.is-visible")).toHaveLength(1);
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-    expect(container.querySelectorAll(".hero-reveal__icon.is-visible")).toHaveLength(7);
-    expect(container.querySelectorAll(".hero-reveal__char")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Next background slide" }));
+    expect(slideEls[1]).toHaveClass("is-active");
 
-    // Stage 2: first character types at 1500ms and newest character is marked .is-fresh
-    act(() => {
-      vi.advanceTimersByTime(500);
-    });
-    const firstChars = container.querySelectorAll(".hero-reveal__char");
-    expect(firstChars).toHaveLength(1);
-    expect(firstChars[0]).toHaveTextContent("W");
-    expect(firstChars[0]).toHaveClass("is-fresh");
-
-    // Mid-way through Stage 2: earlier icons ghost/fade/collapse as text grows
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-    expect(container.querySelectorAll(".hero-reveal__char").length).toBeGreaterThan(10);
-    expect(container.querySelectorAll(".hero-reveal__char.is-fresh")).toHaveLength(1);
-    expect(container.querySelectorAll(".hero-reveal__icon.is-collapsed").length).toBeGreaterThan(0);
-
-    // Stage 3: after 5.2s total, full headline is settled and all icons are cleared
-    act(() => {
-      vi.advanceTimersByTime(3000);
-    });
-    expect(container.querySelectorAll(".hero-reveal__char")).toHaveLength(34); // non-space characters
-    expect(container.querySelectorAll(".hero-reveal__char.is-fresh")).toHaveLength(0);
-    expect(container.querySelector(".hero-reveal__icons")).toHaveClass("is-done");
+    fireEvent.click(screen.getByRole("button", { name: "Previous background slide" }));
+    expect(slideEls[0]).toHaveClass("is-active");
   });
 
-  it("renders the final settled headline immediately when prefers-reduced-motion is enabled", () => {
+  it("pauses automatic slide rotation when prefers-reduced-motion is enabled", () => {
     vi.stubGlobal(
       "matchMedia",
       vi.fn().mockImplementation((query: string) => ({
@@ -108,15 +79,13 @@ describe("HeroBannerSlider tagline reveal", () => {
 
     const { container } = render(
       <MemoryRouter>
-        <HeroBannerSlider
-          heading="Warehousing & cargo handling in Chennai"
-          slides={defaultSlides}
-        />
+        <HeroBannerSlider heading="Your Trusted Warehousing Partner in Chennai" slides={slides} />
       </MemoryRouter>,
     );
 
-    expect(container.querySelectorAll(".hero-reveal__char")).toHaveLength(34);
-    expect(container.querySelectorAll(".hero-reveal__char.is-fresh")).toHaveLength(0);
-    expect(container.querySelector(".hero-reveal__icons")).toHaveClass("is-done");
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+    expect(container.querySelectorAll(".hero-banner__slide")[0]).toHaveClass("is-active");
   });
 });

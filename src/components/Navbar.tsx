@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import ManagedImage from "@/components/ManagedImage";
 import { prefetchPublishedRoute, useSiteSettings } from "@/hooks/useCms";
@@ -16,15 +17,24 @@ const safeCtaUrl = (url?: string) => (url && (url.startsWith("/") || /^https:\/\
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
   const settings = useSiteSettings();
   const wordmark = settings.navWordmark || "Sunil International Public Warehouse";
   const ctaText = settings.navCtaText || "Get in touch";
   const ctaUrl = safeCtaUrl(settings.navCtaUrl);
+  const phoneHref = `tel:${(settings.phone || "+91 98840 06552").replace(/[^+\d]/g, "")}`;
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     document.body.classList.toggle("nav-locked", menuOpen);
@@ -57,7 +67,25 @@ const Navbar = () => {
   };
 
   return (
-    <header className={`nav nav--centre${menuOpen ? " is-open" : ""}`}>
+    <header className={`nav nav--centre${menuOpen ? " is-open" : ""}${scrolled ? " is-scrolled" : ""}`}>
+      <div className="nav__utility">
+        <div className="wrap nav__utility-inner">
+          <span className="nav__utility-item">
+            <MapPin size={13} aria-hidden="true" />
+            <span>{settings.locationsText || "Puzhal & Manali, Chennai"}</span>
+          </span>
+          <div className="nav__utility-links">
+            <a className="nav__utility-item" href={phoneHref}>
+              <Phone size={13} aria-hidden="true" />
+              <span>{settings.phone}</span>
+            </a>
+            <a className="nav__utility-item" href={`mailto:${settings.email}`}>
+              <Mail size={13} aria-hidden="true" />
+              <span>{settings.email}</span>
+            </a>
+          </div>
+        </div>
+      </div>
       <div className="wrap nav__bar">
         <a className="skip-link" href="#main-content">
           Skip to content
@@ -68,8 +96,8 @@ const Navbar = () => {
               path={settings.logoStoragePath || undefined}
               src={settings.logoUrl || "/images/sunillogo.png"}
               alt=""
-              width={40}
-              height={40}
+              width={48}
+              height={48}
             />
           </Link>
           <Link className="nav__wordmark" to="/" onClick={closeMobileMenu}>
@@ -120,12 +148,12 @@ const Navbar = () => {
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? (
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           ) : (
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           )}
         </button>

@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useInView } from "react-intersection-observer";
+import { useEffect, useRef, useState } from "react";
 
 interface AnimatedCounterProps {
   end: number;
@@ -8,29 +7,63 @@ interface AnimatedCounterProps {
   prefix?: string;
 }
 
-const AnimatedCounter = ({ end, duration = 2000, suffix = "", prefix = "" }: AnimatedCounterProps) => {
-  const [count, setCount] = useState(0);
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.3 });
+const AnimatedCounter = ({ end, duration = 1100, suffix = "", prefix = "" }: AnimatedCounterProps) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reducedMotion =
+    typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const [inView, setInView] = useState(reducedMotion);
+  const [count, setCount] = useState(() => (reducedMotion ? end : 0));
 
   useEffect(() => {
-    if (!inView) return;
-    let start = 0;
-    const increment = end / (duration / 16);
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= end) {
-        setCount(end);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(start));
+    if (inView) return;
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      setCount(end);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [inView, end]);
+
+  useEffect(() => {
+    if (!inView || reducedMotion) {
+      if (reducedMotion) setCount(end);
+      return;
+    }
+
+    let frameId = 0;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCount(Math.round(eased * end));
+      if (progress < 1) {
+        frameId = window.requestAnimationFrame(step);
       }
-    }, 16);
-    return () => clearInterval(timer);
-  }, [inView, end, duration]);
+    };
+
+    frameId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [inView, end, duration, reducedMotion]);
 
   return (
     <span ref={ref} className="tabular-nums">
-      {prefix}{count.toLocaleString()}{suffix}
+      {prefix}
+      {count.toLocaleString()}
+      {suffix}
     </span>
   );
 };

@@ -22,15 +22,16 @@ const ContactPage = () => {
         description="Request a quotation for warehouse space in Chennai. Contact Sunil International Public Warehouse at Puzhal and Manali."
       />
       <PageBanner
+        eyebrow="Request a quotation"
         title="Contact Us"
-        description="Let’s build a better logistics partnership. Looking for reliable warehouse space in Chennai?"
+        description="Let’s build a better logistics partnership. Share your storage needs with our Chennai warehousing team."
       />
       <ContactSection />
       <section className="section contact-details">
         <div className="wrap contact-details__stack">
           <div className="contact-details__intro">
-            <span className="eyebrow">Warehouse enquiries</span>
-            <h2>Let’s build a better logistics partnership.</h2>
+            <span className="section-eyebrow">Warehouse enquiries</span>
+            <h2>Visit or contact our Chennai operations</h2>
             <p>
               Whether you need short-term or long-term storage, dedicated warehouse space or cargo-handling support,
               our team can discuss your requirements and suitable options.

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { csvRow } from "@/lib/csv";
 import { firebaseConfigured } from "@/lib/firebase";
 import { submitEnquiry } from "@/lib/cms";
@@ -47,6 +48,8 @@ const ContactSection = () => {
   const [hasSaved, setHasSaved] = useState(readSavedFlag);
   const settings = useSiteSettings();
   const endpoint = import.meta.env.VITE_ENQUIRY_ENDPOINT?.trim();
+  const phoneHref = `tel:${(settings.phone || "+91 98840 06552").replace(/[^+\d]/g, "")}`;
+  const whatsappHref = `https://wa.me/${(settings.phone || "919884006552").replace(/\D/g, "")}`;
 
   const postToWebhook = async (url: string) => {
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -175,15 +178,34 @@ const ContactSection = () => {
 
   return (
     <section className="section contact-section" id="contact" aria-labelledby="contact-h">
-      <div className="wrap grid grid--top contact-layout">
-        <div className="contact-intro span-4">
+      <div className="wrap contact-layout">
+        <div className="contact-intro">
           <div className="section-head">
+            <span className="section-eyebrow">Quotation form</span>
             <h2 id="contact-h">Enquire about storage</h2>
             <p>Looking for reliable warehouse space in Chennai? Share your cargo, space and expected storage duration to request a quotation.</p>
           </div>
-          <p className="contact-prompt">The team can review your requirements and discuss available options.</p>
+          <p className="contact-prompt">Our team reviews space availability at Puzhal and Manali and responds promptly with suitable options.</p>
+          <ul className="contact-quick-list">
+            <li>
+              <Phone size={17} aria-hidden="true" />
+              <a href={phoneHref}>{settings.phone}</a>
+            </li>
+            <li>
+              <Mail size={17} aria-hidden="true" />
+              <a href={`mailto:${settings.email}`}>{settings.email}</a>
+            </li>
+            <li>
+              <MapPin size={17} aria-hidden="true" />
+              <span>{settings.locationsText || "Puzhal and Manali, Chennai"}</span>
+            </li>
+          </ul>
+          <a className="btn btn--secondary contact-whatsapp-cta" href={whatsappHref} target="_blank" rel="noreferrer">
+            <MessageCircle size={17} aria-hidden="true" />
+            <span>WhatsApp enquiry</span>
+          </a>
         </div>
-        <div className="contact-form-wrap span-7 start-6">
+        <div className="contact-form-wrap">
           <form className="form enquiry-form" method="post" data-endpoint="" onSubmit={handleSubmit} noValidate>
             <div className="field">
               <label htmlFor="fullName">Name</label>

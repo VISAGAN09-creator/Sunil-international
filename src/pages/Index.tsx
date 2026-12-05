@@ -3,20 +3,32 @@ import ContactCTA from "@/components/ContactCTA";
 import GallerySection from "@/components/GallerySection";
 import HeroSection from "@/components/HeroSection";
 import PageMeta from "@/components/PageMeta";
-import ProcessSection from "@/components/ProcessSection";
+import SecuritySection from "@/components/SecuritySection";
 import ServicesSection from "@/components/ServicesSection";
+import SolutionsSection from "@/components/SolutionsSection";
+import StatsSection from "@/components/StatsSection";
+import WhyChooseSection from "@/components/WhyChooseSection";
 import WhyChooseUsSection from "@/components/WhyChooseUsSection";
 
 const Index = () => (
   <>
-    <PageMeta title="Public Warehouse in Chennai | Sunil International" description="Explore approximately 100,000 sq. ft. of covered warehouse space in operation, open yard storage and cargo handling at Puzhal and Manali, Chennai." />
+    <PageMeta
+      title="Sunil International Public Warehouse | Chennai Warehousing & Cargo Handling"
+      description="Explore approximately 100,000 sq. ft. of covered warehouse space in operation, open yard storage and cargo handling at Puzhal and Manali, Chennai."
+    />
     <HeroSection />
     <AboutSection />
+    <StatsSection />
+    <SolutionsSection />
     <ServicesSection preview />
-    <ProcessSection />
-    <WhyChooseUsSection />
+    <SecuritySection showLink />
+    <WhyChooseSection />
     <GallerySection preview />
-    <ContactCTA />
+    <WhyChooseUsSection />
+    <ContactCTA
+      title="Ready to discuss your warehouse requirements in Chennai?"
+      description="Share your cargo profile, required square footage and storage duration with our team."
+    />
   </>
 );
 

@@ -1,30 +1,61 @@
-/* Sunil International: blue and white, drawn from the supplied logo. */
+/* Sunil International Public Warehouse — Official Design System Tokens */
 :root {
   color-scheme: light;
-  --p-bg: #ffffff;
-  --p-surface: #f1f7fc;
-  --p-ink: #172b3f;
-  --p-muted: #536b80;
-  --p-accent: #0d5da6;
-  --p-accent-ink: #ffffff;
-  --p-action: #0d5da6;
-  --p-action-ink: #ffffff;
-  --p-inv-bg: #172b3f;
-  --p-inv-surface: #25384b;
-  --p-inv-ink: #ffffff;
-  --p-inv-muted: #cfdae4;
-  --p-inv-accent: #b8d9f1;
-  --p-inv-accent-ink: #102f4b;
-  --p-inv-action: #ffffff;
-  --p-inv-action-ink: #172b3f;
 
-  --color-rule: #d9e4ed;
-  --color-rule-2: #e7eef4;
-  --color-focus: #0d5da6;
-  --font-display: "Porcine Bosk", system-ui, sans-serif;
-  --font-text: var(--font-display);
-  --font-body: var(--font-display);
-  --display-weight: 400;
-  --display-tracking: -0.03em;
-  --display-tracking-xl: -0.038em;
+  /* Official Brand Palette */
+  --brand-blue: #004DB2;
+  --brand-blue-dark: #003985;
+  --brand-navy: #0B1F44;
+  --brand-orange: #F58220;
+  --brand-orange-hover: #DC6D10;
+  --brand-grey: #F3F4F6;
+  --brand-blue-soft: #EAF2FF;
+  --brand-ink: #0F172A;
+  --brand-secondary: #475569;
+  --brand-border: #E2E8F0;
+
+  /* Shared Semantic Tokens (compatible with public site & Admin) */
+  --p-bg: #FFFFFF;
+  --p-surface: #EAF2FF;
+  --p-surface-muted: #F3F4F6;
+  --p-ink: #0F172A;
+  --p-muted: #475569;
+  --p-accent: #004DB2;
+  --p-accent-ink: #FFFFFF;
+  --p-action: #004DB2;
+  --p-action-ink: #FFFFFF;
+  --p-inv-bg: #0B1F44;
+  --p-inv-surface: #132C5C;
+  --p-inv-ink: #FFFFFF;
+  --p-inv-muted: #CBD5E1;
+  --p-inv-accent: #93C5FD;
+  --p-inv-accent-ink: #0B1F44;
+  --p-inv-action: #F58220;
+  --p-inv-action-ink: #FFFFFF;
+
+  --color-rule: #E2E8F0;
+  --color-rule-2: #EEF2F6;
+  --color-focus: #004DB2;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-text: "Inter", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.03em;
+
+  /* Radii & Layout */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --nav: 76px;
+  --nav-utility: 36px;
+}
+
+@media (max-width: 63.9375rem) {
+  :root {
+    --nav: 70px;
+  }
 }
