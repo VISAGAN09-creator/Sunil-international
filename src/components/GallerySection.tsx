@@ -6,6 +6,7 @@ import { db, firebaseConfigured } from "@/lib/firebase";
 import { listPublishedGallery } from "@/lib/cms";
 import { subscribeGalleryInvalidation } from "@/hooks/useCms";
 import ManagedImage from "@/components/ManagedImage";
+import ScrollReveal from "@/components/ScrollReveal";
 import { companyWarehousePhotos, galleryCategories } from "@/lib/warehousePhotos";
 
 interface GallerySectionProps {
@@ -243,24 +244,26 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
         )}
         {!preview && hasMore && <button className="btn btn--secondary gallery-more" type="button" onClick={() => void loadMore()} disabled={loadingMore}>{loadingMore ? "Loading images…" : "Load more images"}</button>}
         {visiblePhotos.length ? <div className={`grid gallery-grid${preview ? " gallery-grid--preview" : ""}`}>
-          {visiblePhotos.map((photo) => (
-            <figure className="gallery-photo" key={photo.id}>
-              <button className="gallery-open" type="button" onClick={() => setActivePhoto(photo)} aria-label={`Open photograph: ${photo.alt}`}>
-                <ManagedImage
-                  path={photo.storagePath}
-                  src={photo.src}
-                  srcSet={photo.srcSet}
-                  sizes={photo.sizes}
-                  alt={photo.alt}
-                  width={960}
-                  height={720}
-                  loading={preview ? "eager" : "lazy"}
-                  decoding="async"
-                  data-source={hasCompanyPhotos ? "company" : "stand-in"}
-                  data-subject="warehouse"
-                />
-              </button>
-            </figure>
+          {visiblePhotos.map((photo, index) => (
+            <ScrollReveal key={photo.id} delay={(index % 6) * 0.045}>
+              <figure className="gallery-photo">
+                <button className="gallery-open" type="button" onClick={() => setActivePhoto(photo)} aria-label={`Open photograph: ${photo.alt}`}>
+                  <ManagedImage
+                    path={photo.storagePath}
+                    src={photo.src}
+                    srcSet={photo.srcSet}
+                    sizes={photo.sizes}
+                    alt={photo.alt}
+                    width={960}
+                    height={720}
+                    loading={preview || index < 6 ? "eager" : "lazy"}
+                    decoding="async"
+                    data-source={hasCompanyPhotos ? "company" : "stand-in"}
+                    data-subject="warehouse"
+                  />
+                </button>
+              </figure>
+            </ScrollReveal>
           ))}
         </div> : <p className="gallery-empty" role="status">{hasMore ? "No photographs in this loaded set. Load more images to continue checking this category." : "No published photographs in this category yet."}</p>}
       </div>

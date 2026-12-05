@@ -1,22 +1,75 @@
-import { ArrowRight } from "lucide-react";
+import {
+  Anchor,
+  ArrowRight,
+  Boxes,
+  Building2,
+  Cctv,
+  ClipboardList,
+  Container,
+  Eye,
+  Forklift,
+  Layers,
+  Mail,
+  MapPin,
+  Navigation,
+  PackageCheck,
+  Phone,
+  RefreshCw,
+  Route,
+  ShieldCheck,
+  Target,
+  Truck,
+  UserCheck,
+  Warehouse,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import type { ComponentType } from "react";
-import { Mail, MapPin, Navigation, Phone, UserCheck } from "lucide-react";
+import AnimatedCounter from "@/components/AnimatedCounter";
+import ContactSection from "@/components/ContactSection";
 import GallerySection from "@/components/GallerySection";
 import HeroBannerSlider from "@/components/HeroBannerSlider";
-import ManagedImage from "@/components/ManagedImage";
-import ContactSection from "@/components/ContactSection";
 import LocationMap from "@/components/LocationMap";
+import ManagedImage from "@/components/ManagedImage";
 import PageBanner from "@/components/PageBanner";
 import PageMeta from "@/components/PageMeta";
 import ScrollReveal from "@/components/ScrollReveal";
 import { usePublishedPage, useSiteSettings } from "@/hooks/useCms";
+import { usePublishedGalleryPhotos } from "@/hooks/useGalleryAssets";
 import type { PageFields, SectionData, SectionType, SiteSettings } from "@/lib/cms";
-import { resolveHeroSlides } from "@/lib/warehousePhotos";
+import { firebaseConfigured } from "@/lib/firebase";
+import { pickLiveWarehousePhoto, resolveHeroSlides, type LiveGalleryAsset } from "@/lib/warehousePhotos";
 
 type Section = { id: string; type: SectionType; [key: string]: unknown };
-const safeHref = (value?: string) => value && (value.startsWith("/") || /^https:\/\//i.test(value)) ? value : "";
-const safeImage = (value?: string) => value && (value.startsWith("/assets/") || value.startsWith("/images/") || /^https:\/\//i.test(value)) ? value : "";
+const safeHref = (value?: string) => (value && (value.startsWith("/") || /^https:\/\//i.test(value)) ? value : "");
+const safeImage = (value?: string) =>
+  value && (value.startsWith("/assets/") || value.startsWith("/images/") || /^https:\/\//i.test(value)) ? value : "";
+
+function pickFeatureIcon(title: string) {
+  const lower = title.toLowerCase();
+  if (lower.includes("port")) return Anchor;
+  if (lower.includes("cfs") || lower.includes("container")) return Container;
+  if (lower.includes("forklift") || lower.includes("loading")) return Forklift;
+  if (lower.includes("cross")) return RefreshCw;
+  if (lower.includes("pallet") || lower.includes("open yard")) return Boxes;
+  if (lower.includes("bulk") || lower.includes("break-bulk")) return Layers;
+  if (lower.includes("stock") || lower.includes("inventory")) return PackageCheck;
+  if (lower.includes("inward") || lower.includes("record") || lower.includes("dedicated")) return ClipboardList;
+  if (lower.includes("cctv") || lower.includes("security") || lower.includes("guard") || lower.includes("safety")) return Cctv;
+  if (lower.includes("road") || lower.includes("truck") || lower.includes("vehicle")) return Route;
+  if (lower.includes("industrial") || lower.includes("hub")) return Building2;
+  if (lower.includes("trust") || lower.includes("integrity") || lower.includes("commitment")) return ShieldCheck;
+  return Warehouse;
+}
+
+function renderAnimatedMetric(raw?: string) {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  const match = trimmed.match(/^([~+]?)([\d,]+)(.*)$/);
+  if (!match) return trimmed;
+  const end = Number(match[2].replace(/,/g, ""));
+  if (!Number.isFinite(end) || end <= 0) return trimmed;
+  return <AnimatedCounter end={end} prefix={match[1]} suffix={match[3]} />;
+}
 
 function ActionLink({ href, children, secondary = false }: { href?: string; children?: string; secondary?: boolean }) {
   const url = safeHref(href);
@@ -31,14 +84,34 @@ function ActionLink({ href, children, secondary = false }: { href?: string; chil
   return url.startsWith("/") ? <Link className={className} to={url}>{inner}</Link> : <a className={className} href={url}>{inner}</a>;
 }
 
-function CmsSection({ section, settings, isHome, page }: { section: Section; settings: SiteSettings; isHome: boolean; page: PageFields }) {
+function CmsSection({
+  section,
+  slug,
+  settings,
+  isHome,
+  page,
+  galleryAssets,
+}: {
+  section: Section;
+  slug: string;
+  settings: SiteSettings;
+  isHome: boolean;
+  page: PageFields;
+  galleryAssets: LiveGalleryAsset[];
+}) {
   const data = section as Section & SectionData;
+
   if (section.type === "hero") {
     const isLegacyHeroImage = !data.imageStoragePath && data.imageUrl === "/assets/img/photo-f9436500-960.jpg";
-    const heroImage = isLegacyHeroImage ? "/images/warehouse/photo-08.webp" : safeImage(data.imageUrl);
-    const heroAlt = isLegacyHeroImage
-      ? "Clear-span covered warehouse bay with painted floor markings at Sunil International, Chennai"
-      : (data.altText ?? "");
+    const fallbackHero = pickLiveWarehousePhoto(
+      galleryAssets,
+      "si-covered-main-hall",
+      "Clear-span covered warehouse bay with painted floor markings at Sunil International, Chennai",
+      firebaseConfigured,
+    );
+    const heroImage = isLegacyHeroImage ? fallbackHero.src : safeImage(data.imageUrl);
+    const heroStoragePath = isLegacyHeroImage ? fallbackHero.storagePath : data.imageStoragePath;
+    const heroAlt = isLegacyHeroImage ? fallbackHero.alt : (data.altText ?? "");
     const defaultHeroTitle = "Welcome to Sunil International";
     const heroHeading = isHome && (!data.heading || data.heading === defaultHeroTitle)
       ? page.pageTitle && page.pageTitle !== defaultHeroTitle ? page.pageTitle : "Your Trusted Warehousing Partner in Chennai"
@@ -46,7 +119,14 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
     const heroSubheading = isHome && (!data.subheading || data.subheading === defaultHeroTitle)
       ? page.pageDescription && page.pageDescription !== defaultHeroTitle ? page.pageDescription : "Secure storage, efficient cargo handling and dependable warehouse solutions designed to support your business operations."
       : data.subheading;
-    const slides = resolveHeroSlides(data.items, heroImage, heroAlt, data.imageStoragePath);
+    const slides = resolveHeroSlides(
+      data.items,
+      heroImage,
+      heroAlt,
+      heroStoragePath,
+      galleryAssets,
+      firebaseConfigured,
+    );
     return (
       <HeroBannerSlider
         heading={heroHeading}
@@ -61,7 +141,11 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
       />
     );
   }
-  if (section.type === "imageGallery") return <GallerySection preview={isHome} heading={data.heading} description={data.description} />;
+
+  if (section.type === "imageGallery") {
+    return <GallerySection preview={isHome} heading={data.heading} description={data.description} />;
+  }
+
   if (section.type === "contactInformation") {
     const phoneHref = `tel:${settings.phone.replace(/[^+\d]/g, "")}`;
     const secondaryPhoneHref = `tel:${settings.secondaryPhone.replace(/[^+\d]/g, "")}`;
@@ -76,11 +160,11 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
     return (
       <section className="section contact-details">
         <div className="wrap contact-details__stack">
-          <div className="contact-details__intro">
+          <ScrollReveal className="contact-details__intro">
             <span className="section-eyebrow">{data.heading || "Contact"}</span>
             <h2>{settings.companyName}</h2>
             <p>{data.description || settings.companyDescription}</p>
-          </div>
+          </ScrollReveal>
           <div className="contact-details__split">
             <LocationMap />
             <div className="contact-info-cards">
@@ -125,6 +209,7 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
       </section>
     );
   }
+
   if (section.type === "callToAction") {
     return (
       <section className="section contact-cta">
@@ -141,9 +226,25 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
       </section>
     );
   }
+
   if (section.type === "textImage") {
-    const hasImage = Boolean(safeImage(data.imageUrl) || data.imageStoragePath);
+    const fallbackPhoto = isHome || slug === "about"
+      ? pickLiveWarehousePhoto(
+          galleryAssets,
+          isHome ? "si-ops-office-bay" : "si-covered-bay-north",
+          isHome
+            ? "Warehouse supervisor office cabin and organized storage aisles at Sunil International"
+            : "Clear-span covered warehouse bay at Sunil International, Chennai",
+          firebaseConfigured,
+        )
+      : null;
+    const resolvedSrc = safeImage(data.imageUrl) || fallbackPhoto?.src || "";
+    const resolvedStoragePath = data.imageStoragePath || (!safeImage(data.imageUrl) ? fallbackPhoto?.storagePath : undefined);
+    const hasImage = Boolean(resolvedSrc || resolvedStoragePath);
     const imageLeft = data.imageSide === "left";
+    const ctaHref = data.buttonUrl || (isHome ? "/about" : undefined);
+    const ctaLabel = data.buttonText || (isHome ? "About the company" : undefined);
+
     return (
       <section className="section about-profile">
         <div className={`wrap about-profile__grid${hasImage ? " has-image" : ""}${imageLeft ? " image-left" : ""}`}>
@@ -153,11 +254,16 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
                 <span className="section-eyebrow">{data.subheading || "Overview"}</span>
                 <h2>{data.heading}</h2>
                 {data.description?.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-                <ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink>
+                <ActionLink href={ctaHref}>{ctaLabel}</ActionLink>
               </ScrollReveal>
               <ScrollReveal delay={0.08}>
                 <figure className="about-profile__media media-frame">
-                  <ManagedImage path={data.imageStoragePath} src={safeImage(data.imageUrl)} alt={data.altText ?? ""} loading="lazy" />
+                  <ManagedImage
+                    path={resolvedStoragePath}
+                    src={resolvedSrc}
+                    alt={data.altText || fallbackPhoto?.alt || ""}
+                    loading="eager"
+                  />
                 </figure>
               </ScrollReveal>
             </>
@@ -166,7 +272,7 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
               <div>
                 <span className="section-eyebrow">{data.subheading || "Overview"}</span>
                 <h2>{data.heading}</h2>
-                <ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink>
+                <ActionLink href={ctaHref}>{ctaLabel}</ActionLink>
               </div>
               <div>{data.description?.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
             </>
@@ -175,100 +281,201 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
       </section>
     );
   }
+
   if (section.type === "whyChooseUs") {
+    const showVisualStrip = isHome || slug === "infrastructure";
+    const visualPhoto = pickLiveWarehousePhoto(
+      galleryAssets,
+      slug === "infrastructure" ? "si-covered-high-bay-lighting" : "si-exterior-bay-corridor",
+      slug === "infrastructure"
+        ? "High-bay warehouse surveillance cameras and LED lighting at Sunil International"
+        : "Bay-side truck transport corridor and loading platforms at Sunil International",
+      firebaseConfigured,
+    );
+
     return (
       <section className="section why-section">
         <div className="wrap why-layout">
-          <div className="why-intro">
-            <span className="section-eyebrow">Location &amp; operations</span>
+          <ScrollReveal className="why-intro">
+            <span className="section-eyebrow">{slug === "infrastructure" ? "Safety and security" : "Location and operations"}</span>
             <h2>{data.heading}</h2>
             {data.description && <p>{data.description}</p>}
-          </div>
-          <dl className="reason-grid">
-            {(data.items ?? []).map((item, index) => (
-              <div className="reason" key={index}>
-                <dt>{item.title}</dt>
-                <dd>{item.description}</dd>
-              </div>
-            ))}
-          </dl>
+            {showVisualStrip && (
+              <figure className="media-frame why-media-frame">
+                <ManagedImage
+                  path={visualPhoto.storagePath}
+                  src={visualPhoto.src}
+                  width={960}
+                  height={720}
+                  alt={visualPhoto.alt}
+                  loading="eager"
+                  decoding="async"
+                />
+              </figure>
+            )}
+          </ScrollReveal>
+          <ScrollReveal delay={0.08}>
+            <dl className="reason-grid">
+              {(data.items ?? []).map((item, index) => {
+                const Icon = pickFeatureIcon(item.title);
+                return (
+                  <div className="reason" key={index}>
+                    <dt>
+                      <span className="icon-badge icon-badge--soft" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.8} />
+                      </span>
+                      <span>{item.title}</span>
+                    </dt>
+                    <dd>{item.description}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </ScrollReveal>
         </div>
       </section>
     );
   }
+
   if (section.type === "visionMission") {
     return (
       <section className="section values-section">
         <div className="wrap">
-          <div className="section-head">
+          <ScrollReveal className="section-head">
             <span className="section-eyebrow">Direction</span>
             <h2>{data.heading}</h2>
             {data.description && <p>{data.description}</p>}
-          </div>
-          <div className="values-grid values-grid--vision">
-            {(data.items ?? []).map((item, index) => (
-              <article key={index}>
-                <span className="eyebrow">{item.value || String(index + 1).padStart(2, "0")}</span>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </article>
-            ))}
-          </div>
+          </ScrollReveal>
+          <ScrollReveal delay={0.06}>
+            <div className="values-grid values-grid--vision">
+              {(data.items ?? []).map((item, index) => {
+                const Icon = index === 0 ? Eye : Target;
+                return (
+                  <article key={index}>
+                    <span className="icon-badge icon-badge--soft" aria-hidden="true">
+                      <Icon size={20} strokeWidth={1.8} />
+                    </span>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </ScrollReveal>
         </div>
       </section>
     );
   }
+
   if (section.type === "statistics") {
     return (
       <section className="section stats-band">
         <div className="wrap">
-          <div className="stats-band__head">
+          <ScrollReveal className="stats-band__head">
             <span className="section-eyebrow section-eyebrow--light">Operational capacity</span>
             <h2>{data.heading}</h2>
             {data.description && <p className="stats-band__sub">{data.description}</p>}
-          </div>
-          <dl className="stats-band__grid">
-            {(data.items ?? []).map((item, index) => (
-              <div className="stats-band__item" key={index}>
-                <dt>{item.title}</dt>
-                <dd className="stats-band__value">{item.value}</dd>
-                {item.description && <dd className="stats-band__detail">{item.description}</dd>}
-              </div>
-            ))}
-          </dl>
+          </ScrollReveal>
+          <ScrollReveal delay={0.06}>
+            <dl className="stats-band__grid">
+              {(data.items ?? []).map((item, index) => (
+                <div className="stats-band__item" key={index}>
+                  <dt>{item.title}</dt>
+                  <dd className="stats-band__value">{renderAnimatedMetric(item.value)}</dd>
+                  {item.description && <dd className="stats-band__detail">{item.description}</dd>}
+                </div>
+              ))}
+            </dl>
+          </ScrollReveal>
         </div>
       </section>
     );
   }
+
   if (section.type === "featureCards") {
+    const showFacilityPhotos = slug === "warehouse-facilities" && section.id === "solutions";
+    const coveredPhoto = showFacilityPhotos
+      ? pickLiveWarehousePhoto(galleryAssets, "si-covered-main-hall", "Clear-span steel-truss covered warehouse bay at Sunil International", firebaseConfigured)
+      : null;
+    const yardPhoto = showFacilityPhotos
+      ? pickLiveWarehousePhoto(galleryAssets, "si-exterior-ramp-entry", "Open-yard compound lane and loading ramp apron at Sunil International", firebaseConfigured)
+      : null;
     return (
       <section className="section values-section">
         <div className="wrap">
-          <div className="section-head">
-            <span className="section-eyebrow">Capabilities</span>
-            <h2>{data.heading}</h2>
-            {data.description && <p>{data.description}</p>}
-          </div>
+          <ScrollReveal className="section-head section-head--split">
+            <div>
+              <span className="section-eyebrow">Capabilities</span>
+              <h2>{data.heading}</h2>
+              {data.description && <p>{data.description}</p>}
+            </div>
+            {isHome && (
+              <Link className="btn-link" to="/warehouse-facilities">
+                <span>Explore all warehouse facilities</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            )}
+          </ScrollReveal>
+          {showFacilityPhotos && coveredPhoto && yardPhoto && (
+            <ScrollReveal className="facility-photo-strip" delay={0.04}>
+              <figure className="media-frame">
+                <ManagedImage
+                  path={coveredPhoto.storagePath}
+                  src={coveredPhoto.src}
+                  width={1020}
+                  height={765}
+                  alt={coveredPhoto.alt}
+                  loading="eager"
+                  decoding="async"
+                />
+              </figure>
+              <figure className="media-frame">
+                <ManagedImage
+                  path={yardPhoto.storagePath}
+                  src={yardPhoto.src}
+                  width={1020}
+                  height={765}
+                  alt={yardPhoto.alt}
+                  loading="eager"
+                  decoding="async"
+                />
+              </figure>
+            </ScrollReveal>
+          )}
           <div className="values-grid values-grid--features">
-            {(data.items ?? []).map((item, index) => (
-              <article key={index}>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </article>
-            ))}
+            {(data.items ?? []).map((item, index) => {
+              const Icon = pickFeatureIcon(item.title);
+              return (
+                <ScrollReveal key={index} delay={Math.min(index * 0.04, 0.24)}>
+                  <article className="feature-card">
+                    <div className="feature-card__top">
+                      <span className="icon-badge icon-badge--soft" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.8} />
+                      </span>
+                      <span className="service-card__num" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </article>
+                </ScrollReveal>
+              );
+            })}
           </div>
         </div>
       </section>
     );
   }
+
   return (
     <section className="section values-section values-section--plain">
       <div className="wrap">
-        <div className="section-head">
+        <ScrollReveal className="section-head">
           <h2>{data.heading}</h2>
-        </div>
-        {data.description?.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-        <ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink>
+          {data.description?.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          <ActionLink href={data.buttonUrl}>{data.buttonText}</ActionLink>
+        </ScrollReveal>
       </div>
     </section>
   );
@@ -276,6 +483,7 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
 
 export default function CmsPageView({ slug, page, sections, preview = false }: { slug: string; page: PageFields; sections: Section[]; preview?: boolean }) {
   const settings = useSiteSettings();
+  const galleryAssets = usePublishedGalleryPhotos();
   const ordered = [...sections].sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
   const isHome = slug === "home";
   const showContactForm = slug === "contact";
@@ -287,13 +495,43 @@ export default function CmsPageView({ slug, page, sections, preview = false }: {
       {!isHome && <PageBanner title={page.pageTitle} description={page.pageDescription} />}
       {showContactForm && contactInfoIdx !== -1 ? (
         <>
-          {ordered.slice(0, contactInfoIdx).map((section) => <CmsSection key={section.id} section={section} settings={settings} isHome={isHome} page={page} />)}
+          {ordered.slice(0, contactInfoIdx).map((section) => (
+            <CmsSection
+              key={section.id}
+              section={section}
+              slug={slug}
+              settings={settings}
+              isHome={isHome}
+              page={page}
+              galleryAssets={galleryAssets}
+            />
+          ))}
           <ContactSection />
-          {ordered.slice(contactInfoIdx).map((section) => <CmsSection key={section.id} section={section} settings={settings} isHome={isHome} page={page} />)}
+          {ordered.slice(contactInfoIdx).map((section) => (
+            <CmsSection
+              key={section.id}
+              section={section}
+              slug={slug}
+              settings={settings}
+              isHome={isHome}
+              page={page}
+              galleryAssets={galleryAssets}
+            />
+          ))}
         </>
       ) : (
         <>
-          {ordered.map((section) => <CmsSection key={section.id} section={section} settings={settings} isHome={isHome} page={page} />)}
+          {ordered.map((section) => (
+            <CmsSection
+              key={section.id}
+              section={section}
+              slug={slug}
+              settings={settings}
+              isHome={isHome}
+              page={page}
+              galleryAssets={galleryAssets}
+            />
+          ))}
           {showContactForm && <ContactSection />}
         </>
       )}

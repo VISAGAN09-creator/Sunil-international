@@ -22,6 +22,17 @@ const ScrollReveal = ({ children, delay = 0, direction = "up", className = "" }:
       return;
     }
 
+    const revealIfInView = () => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 64 && rect.bottom >= -64) {
+        setVisible(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (revealIfInView()) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -29,11 +40,21 @@ const ScrollReveal = ({ children, delay = 0, direction = "up", className = "" }:
           observer.disconnect();
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" },
+      { threshold: 0.01, rootMargin: "64px 0px 64px 0px" },
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+    const onScroll = () => {
+      if (revealIfInView()) {
+        observer.disconnect();
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [visible]);
 
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import ManagedImage from "@/components/ManagedImage";
 import type { HeroSlideItem } from "@/lib/warehousePhotos";
@@ -63,9 +63,11 @@ export default function HeroBannerSlider({
 }: HeroBannerSliderProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const [mountedUpTo, setMountedUpTo] = useState(1);
   const slideCount = slides.length;
   const normalizedIndex = slideCount > 0 ? activeIndex % slideCount : 0;
+  const isPaused = paused || userPaused;
 
   useEffect(() => {
     if (slideCount <= 1 || mountedUpTo >= slideCount) return;
@@ -76,33 +78,37 @@ export default function HeroBannerSlider({
   }, [slideCount, mountedUpTo]);
 
   useEffect(() => {
-    if (slideCount <= 1 || paused) return;
+    if (slideCount <= 1 || isPaused) return;
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setMountedUpTo(slideCount);
       setActiveIndex((current) => (current + 1) % slideCount);
     }, 5500);
     return () => window.clearInterval(timer);
-  }, [slideCount, paused]);
+  }, [slideCount, isPaused]);
+
+  const selectSlide = (index: number) => {
+    setMountedUpTo(slideCount);
+    setActiveIndex(index);
+  };
 
   const goPrev = () => {
     if (slideCount <= 1) return;
-    setMountedUpTo(slideCount);
-    setActiveIndex((current) => (current - 1 + slideCount) % slideCount);
+    selectSlide((normalizedIndex - 1 + slideCount) % slideCount);
   };
 
   const goNext = () => {
     if (slideCount <= 1) return;
-    setMountedUpTo(slideCount);
-    setActiveIndex((current) => (current + 1) % slideCount);
+    selectSlide((normalizedIndex + 1) % slideCount);
   };
 
   const leadText = subheading || description;
   const showSupporting = Boolean(description && subheading && description !== subheading);
+  const currentSlide = slides[normalizedIndex];
 
   return (
     <section
-      className="hero hero--banner"
+      className={`hero hero--banner${isPaused ? " is-paused" : ""}`}
       data-enter
       aria-labelledby={headingId}
       onMouseEnter={() => setPaused(true)}
@@ -136,17 +142,57 @@ export default function HeroBannerSlider({
       </div>
 
       <div className="wrap hero-banner__wrap">
-        <div className="hero-banner__content">
-          <span className="hero-banner__badge">Puzhal &amp; Manali · Chennai</span>
-          {heading && <h1 id={headingId}>{heading}</h1>}
-          {leadText && <p className="hero__lead hero-banner__lead">{leadText}</p>}
-          {showSupporting && <p className="hero__supporting-copy hero-banner__supporting">{description}</p>}
-          <div className="btn-row hero-banner__actions">
-            <HeroAction href={primaryButtonUrl}>{primaryButtonText}</HeroAction>
-            <HeroAction href={secondaryButtonUrl} secondary>
-              {secondaryButtonText}
-            </HeroAction>
+        <div className="hero-banner__grid">
+          <div className="hero-banner__content">
+            <span className="hero-banner__badge">Puzhal and Manali, Chennai</span>
+            {heading && <h1 id={headingId}>{heading}</h1>}
+            {leadText && <p className="hero__lead hero-banner__lead">{leadText}</p>}
+            {showSupporting && <p className="hero__supporting-copy hero-banner__supporting">{description}</p>}
+            <div className="btn-row hero-banner__actions">
+              <HeroAction href={primaryButtonUrl}>{primaryButtonText}</HeroAction>
+              <HeroAction href={secondaryButtonUrl} secondary>
+                {secondaryButtonText}
+              </HeroAction>
+            </div>
           </div>
+
+          {slideCount > 1 && (
+            <aside className="hero-banner__rail" aria-label="Facility photo switcher">
+              <div className="hero-banner__rail-head">
+                <span>{currentSlide?.title || "Warehouse Operations"}</span>
+                <span className="hero-banner__rail-index">
+                  {String(normalizedIndex + 1).padStart(2, "0")} / {String(slideCount).padStart(2, "0")}
+                </span>
+              </div>
+              <div className="hero-banner__progress" aria-hidden="true">
+                <span key={normalizedIndex} className="hero-banner__progress-bar" />
+              </div>
+              <div className="hero-banner__thumbs">
+                {slides.slice(0, 6).map((slide, index) => {
+                  const thumbSrc = safeImage(slide.imageUrl);
+                  return (
+                    <button
+                      key={`thumb-${index}`}
+                      type="button"
+                      className={`hero-banner__thumb${index === normalizedIndex ? " is-active" : ""}`}
+                      onClick={() => selectSlide(index)}
+                      aria-label={`View ${slide.title || `facility view ${index + 1}`}`}
+                    >
+                      {(thumbSrc || slide.imageStoragePath) && (
+                        <ManagedImage
+                          path={slide.imageStoragePath || undefined}
+                          src={thumbSrc}
+                          alt=""
+                          loading="eager"
+                          decoding="async"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
+          )}
         </div>
       </div>
 
@@ -169,7 +215,7 @@ export default function HeroBannerSlider({
                 aria-selected={index === normalizedIndex}
                 aria-label={`Show slide ${index + 1}${slide.title ? `: ${slide.title}` : ""}`}
                 className={`hero-banner__dot${index === normalizedIndex ? " is-active" : ""}`}
-                onClick={() => setActiveIndex(index)}
+                onClick={() => selectSlide(index)}
               />
             ))}
           </div>
@@ -180,6 +226,14 @@ export default function HeroBannerSlider({
             aria-label="Next background slide"
           >
             <ChevronRight size={20} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="hero-banner__arrow"
+            onClick={() => setUserPaused((p) => !p)}
+            aria-label={userPaused ? "Play background slideshow" : "Pause background slideshow"}
+          >
+            {userPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
           </button>
         </div>
       )}

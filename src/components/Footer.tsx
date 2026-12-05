@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import CompanyContactLinks from "@/components/CompanyContactLinks";
+import LocationMap from "@/components/LocationMap";
 import ManagedImage from "@/components/ManagedImage";
 import { prefetchPublishedRoute, useSiteSettings } from "@/hooks/useCms";
 
@@ -12,16 +13,16 @@ const Footer = () => {
     <footer className="footer closing footer--dark" id="footer" aria-label="Site footer">
       <div className="wrap">
         <div className="closing__links">
-          <div className="grid footer-grid">
-            <div className="span-4 footer-brand">
+          <div className="footer-grid">
+            <div className="footer-brand">
               <div className="footer-brand__head">
                 <Link className="nav__logo" to="/" aria-label="Home">
                   <ManagedImage
                     path={settings.logoStoragePath || undefined}
                     src={settings.logoUrl || "/images/sunillogo.png"}
                     alt=""
-                    width={44}
-                    height={44}
+                    width={48}
+                    height={48}
                   />
                 </Link>
                 <strong className="footer-brand__name">{settings.companyName}</strong>
@@ -32,7 +33,7 @@ const Footer = () => {
                 <p className="footer__location">{settings.locationsText}</p>
               )}
             </div>
-            <div className="span-2 footer__col">
+            <div className="footer__col footer__col--ops">
               <h3>Operations</h3>
               <ul>
                 <li><Link to="/about" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/about")}>About Us</Link></li>
@@ -40,7 +41,7 @@ const Footer = () => {
                 <li><Link to="/infrastructure" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/infrastructure")}>Infrastructure</Link></li>
               </ul>
             </div>
-            <div className="span-2 footer__col">
+            <div className="footer__col footer__col--explore">
               <h3>Explore</h3>
               <ul>
                 <li><Link to="/" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/")}>Home</Link></li>
@@ -48,7 +49,7 @@ const Footer = () => {
                 <li><Link to="/contact" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/contact")}>Contact Us</Link></li>
               </ul>
             </div>
-            <div className="span-4 footer__col">
+            <div className="footer__col footer__col--contact">
               <h3>Contact</h3>
               <CompanyContactLinks />
               {Object.entries(settings.socialLinks ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].startsWith("https://")).length > 0 && (
@@ -62,6 +63,10 @@ const Footer = () => {
                     ))}
                 </ul>
               )}
+            </div>
+            <div className="footer__col footer__col--map">
+              <h3>Location Map</h3>
+              <LocationMap variant="footer" />
             </div>
           </div>
           <div className="footer__legal">

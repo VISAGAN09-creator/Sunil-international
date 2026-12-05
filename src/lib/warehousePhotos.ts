@@ -295,6 +295,60 @@ export interface HeroSlideItem {
   altText?: string;
 }
 
+export interface LiveGalleryAsset {
+  id: string;
+  imageUrl?: string;
+  storagePath?: string;
+  title?: string;
+  altText?: string;
+}
+
+export const OFFLINE_FALLBACK_PHOTO = "/images/warehouse/photo-00.png";
+
+const LEGACY_SRC_TO_ID = new Map<string, string>(
+  companyWarehousePhotos.map((photo) => [photo.src, photo.id]),
+);
+
+function mapWithLiveGallery(slide: HeroSlideItem, liveById: Map<string, LiveGalleryAsset>, fallbackList: LiveGalleryAsset[], index: number): HeroSlideItem {
+  if (slide.imageStoragePath && !slide.imageUrl) return slide;
+  if (slide.imageUrl && /^https:\/\//i.test(slide.imageUrl)) return slide;
+  const matchedId = slide.imageUrl ? LEGACY_SRC_TO_ID.get(slide.imageUrl) : undefined;
+  const live = (matchedId && liveById.get(matchedId)) || fallbackList[index % Math.max(fallbackList.length, 1)];
+  if (live) {
+    return {
+      ...slide,
+      imageUrl: live.imageUrl || OFFLINE_FALLBACK_PHOTO,
+      imageStoragePath: live.storagePath,
+      altText: slide.altText || live.altText || live.title,
+    };
+  }
+  if (fallbackList.length === 0 && slide.imageUrl?.startsWith("/images/warehouse/") && slide.imageUrl !== OFFLINE_FALLBACK_PHOTO) {
+    return { ...slide, imageUrl: slide.imageUrl };
+  }
+  return slide;
+}
+
+export function pickLiveWarehousePhoto(
+  galleryAssets: LiveGalleryAsset[],
+  preferredId: string,
+  fallbackAlt: string,
+  preferImmediateLocalFallback = false,
+): { src: string; storagePath?: string; alt: string } {
+  const byId = galleryAssets.find((item) => item.id === preferredId) ?? galleryAssets[0];
+  if (byId) {
+    return {
+      src: byId.imageUrl || OFFLINE_FALLBACK_PHOTO,
+      storagePath: byId.storagePath,
+      alt: byId.altText || byId.title || fallbackAlt,
+    };
+  }
+  const builtIn = companyWarehousePhotos.find((item) => item.id === preferredId);
+  return {
+    src: preferImmediateLocalFallback ? OFFLINE_FALLBACK_PHOTO : (builtIn?.src || OFFLINE_FALLBACK_PHOTO),
+    alt: builtIn?.alt || fallbackAlt,
+  };
+}
+
 /**
  * Curated 6-photo warehouse slideshow used for the Homepage hero background transition.
  */
@@ -309,23 +363,46 @@ export function resolveHeroSlides(
   primaryImageUrl?: string,
   primaryAltText?: string,
   primaryStoragePath?: string,
+  galleryAssets: LiveGalleryAsset[] = [],
+  preferImmediateLocalFallback = false,
 ): HeroSlideItem[] {
+  const liveById = new Map(galleryAssets.map((item) => [item.id, item]));
+  const mapSlide = (slide: HeroSlideItem, idx: number): HeroSlideItem => {
+    const mapped = mapWithLiveGallery(slide, liveById, galleryAssets, idx);
+    if (
+      preferImmediateLocalFallback &&
+      galleryAssets.length === 0 &&
+      !mapped.imageStoragePath &&
+      mapped.imageUrl?.startsWith("/images/warehouse/") &&
+      mapped.imageUrl !== OFFLINE_FALLBACK_PHOTO
+    ) {
+      return { ...mapped, imageUrl: OFFLINE_FALLBACK_PHOTO };
+    }
+    return mapped;
+  };
+
   const configured = (items ?? []).filter((item) => Boolean(item.imageUrl || item.imageStoragePath));
-  if (configured.length > 0) return configured;
+  if (configured.length > 0) return configured.map(mapSlide);
 
   const slides: HeroSlideItem[] = [];
   if (primaryImageUrl || primaryStoragePath) {
-    slides.push({
-      title: "Featured Warehouse Facility",
-      imageUrl: primaryImageUrl,
-      imageStoragePath: primaryStoragePath,
-      altText: primaryAltText || "Sunil International warehouse facility in Chennai",
-    });
+    slides.push(
+      mapSlide(
+        {
+          title: "Featured Warehouse Facility",
+          imageUrl: primaryImageUrl,
+          imageStoragePath: primaryStoragePath,
+          altText: primaryAltText || "Sunil International warehouse facility in Chennai",
+        },
+        0,
+      ),
+    );
   }
   for (const fallbackSlide of defaultHeroSlides) {
     if (slides.length >= 6) break;
-    if (!slides.some((existing) => existing.imageUrl && existing.imageUrl === fallbackSlide.imageUrl)) {
-      slides.push(fallbackSlide);
+    const candidate = mapSlide(fallbackSlide, slides.length);
+    if (!slides.some((existing) => existing.imageUrl && existing.imageUrl === candidate.imageUrl)) {
+      slides.push(candidate);
     }
   }
   return slides;

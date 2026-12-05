@@ -1,13 +1,19 @@
-/* Hero Banner Slider — Sunil International Corporate Redesign */
+/* Hallmark v2.0.0 · custom · site: Sunil International Public Warehouse · brand: #004DB2 / #F58220 */
+/* Critique: scope non-active hero slides under .js so slides never depend on JS for initial visibility, and provide instant white focus rings. */
 .hero.hero--banner {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: clamp(540px, 80svh, 740px);
-  padding-block: calc(var(--nav) + var(--nav-utility) + clamp(32px, 5vw, 64px)) clamp(92px, 10vw, 120px);
+  min-height: clamp(560px, 82svh, 760px);
+  padding-block: calc(var(--nav) + var(--nav-utility) + clamp(34px, 4.5vw, 58px)) clamp(96px, 10vw, 128px);
   overflow: hidden;
   background: var(--brand-navy);
-  color: #ffffff;
+  color: var(--brand-white);
+}
+
+.hero-banner :focus-visible {
+  outline: 2px solid var(--brand-white);
+  outline-offset: 2px;
 }
 
 .hero-banner__slides {
@@ -20,15 +26,12 @@
 .hero-banner__slide {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transform: scale(1.05);
-  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 7000ms ease-out;
-  will-change: opacity, transform;
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
 }
 
-.hero-banner__slide.is-active {
-  opacity: 1;
-  transform: scale(1);
+.js .hero-banner__slide {
+  opacity: 0;
 }
 
 .hero-banner__slide img {
@@ -37,14 +40,26 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+  transform: scale(1.07);
+  transition: transform 7000ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.js .hero-banner__slide.is-active,
+.hero-banner__slide.is-active {
+  opacity: 1;
+}
+
+.hero-banner__slide.is-active img {
+  transform: scale(1);
 }
 
 .hero-banner__scrim {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(105deg, rgba(11, 31, 68, 0.88) 0%, rgba(11, 31, 68, 0.72) 52%, rgba(0, 77, 178, 0.48) 100%),
-    linear-gradient(180deg, rgba(11, 31, 68, 0.35) 0%, rgba(11, 31, 68, 0.78) 100%);
+    linear-gradient(100deg, var(--hero-scrim-start) 0%, var(--hero-scrim-mid) 54%, var(--hero-scrim-end) 100%),
+    linear-gradient(180deg, transparent 58%, var(--hero-scrim-bottom) 100%);
 }
 
 .hero-banner__wrap {
@@ -53,44 +68,43 @@
   width: 100%;
 }
 
+.hero-banner__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: clamp(28px, 4vw, 56px);
+}
+
 .hero-banner__content {
-  max-width: 740px;
+  max-width: 720px;
   display: grid;
   justify-items: start;
   text-align: left;
   gap: 18px;
-  animation: hero-content-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-content-in 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-banner__badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #EAF2FF;
-  font-size: 0.8125rem;
+  border-radius: var(--r-sm);
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  color: var(--brand-blue-soft);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.hero-banner__badge::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--brand-orange);
 }
 
 .hero.hero--banner h1 {
   margin: 0;
+  min-width: 0;
   max-width: 18ch;
-  color: #ffffff;
+  overflow-wrap: break-word;
+  color: var(--brand-white);
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4.6vw, 3.85rem);
+  font-size: clamp(2.25rem, 4.5vw, 3.85rem);
   font-weight: 800;
   letter-spacing: var(--display-tracking-xl);
   line-height: 1.06;
@@ -109,8 +123,8 @@
 .hero.hero--banner .hero-banner__lead {
   max-width: 52ch;
   margin: 0;
-  color: rgba(255, 255, 255, 0.94);
-  font-size: clamp(1.0625rem, 1.45vw, 1.25rem);
+  color: var(--white-soft);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
   font-weight: 500;
   line-height: 1.55;
 }
@@ -118,7 +132,7 @@
 .hero.hero--banner .hero-banner__supporting {
   max-width: 54ch;
   margin: 0;
-  color: rgba(226, 232, 240, 0.88);
+  color: var(--p-inv-muted);
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -132,15 +146,98 @@
 }
 
 .hero.hero--banner .btn--hero-ghost {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  background: var(--glass-surface);
+  color: var(--brand-white);
+  border: 1.5px solid var(--glass-border-strong);
 }
 
 .hero.hero--banner .btn--hero-ghost:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: #ffffff;
-  color: #ffffff;
+  background: var(--glass-surface-hover);
+  border-color: var(--brand-white);
+  color: var(--brand-white);
+}
+
+/* Interactive Slide Preview Panel on Desktop */
+.hero-banner__rail {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: var(--glass-dark);
+  border: 1px solid var(--glass-border);
+  animation: hero-rail-in 780ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-banner__rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--brand-white);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.hero-banner__rail-index {
+  color: var(--brand-orange);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-banner__progress {
+  position: relative;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--white-faint);
+  overflow: hidden;
+}
+
+.hero-banner__progress-bar {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--brand-orange);
+  animation: hero-slide-progress 5500ms linear infinite;
+}
+
+.hero.hero--banner.is-paused .hero-banner__progress-bar {
+  animation-play-state: paused;
+}
+
+.hero-banner__thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hero-banner__thumb {
+  position: relative;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--brand-navy);
+  cursor: pointer;
+  aspect-ratio: 16 / 10;
+  opacity: 0.72;
+  transition: opacity 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.hero-banner__thumb:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.hero-banner__thumb.is-active {
+  opacity: 1;
+  border-color: var(--brand-orange);
+}
+
+.hero-banner__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .hero-banner__controls {
@@ -163,16 +260,16 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--r-sm);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  background: rgba(11, 31, 68, 0.58);
-  color: #ffffff;
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-dark);
+  color: var(--brand-white);
   cursor: pointer;
   transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 
 .hero-banner__arrow:hover {
   background: var(--brand-blue);
-  border-color: #ffffff;
+  border-color: var(--brand-white);
   transform: translateY(-1px);
 }
 
@@ -189,13 +286,13 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--white-mid);
   cursor: pointer;
-  transition: width 220ms ease, background-color 220ms ease;
+  transition: transform 180ms ease, background-color 220ms ease;
 }
 
 .hero-banner__dot.is-active {
-  width: 28px;
+  transform: scaleX(2.4);
   background: var(--brand-orange);
 }
 
@@ -210,19 +307,37 @@
   }
 }
 
+@keyframes hero-rail-in {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-slide-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (max-width: 63.9375rem) {
-  .hero.hero--banner {
-    min-height: clamp(500px, 72svh, 640px);
-    padding-block: calc(var(--nav) + 32px) 92px;
+  .hero-banner__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-banner__rail {
+    display: none;
   }
 }
 
 @media (max-width: 39.9375rem) {
-  .hero.hero--banner {
-    min-height: 0;
-    padding-block: calc(var(--nav) + 28px) 92px;
-  }
-
   .hero.hero--banner h1 {
     font-size: clamp(1.85rem, 7.6vw, 2.5rem);
     max-width: 100%;
@@ -240,12 +355,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-banner__content {
+  .hero-banner__content,
+  .hero-banner__rail {
     animation: none;
   }
 
-  .hero-banner__slide {
+  .hero-banner__slide,
+  .hero-banner__slide img {
     transition: none;
     transform: none;
+  }
+
+  .hero-banner__progress-bar {
+    animation: none;
+    transform: scaleX(1);
   }
 }
