@@ -218,20 +218,40 @@ function CmsSection({ section, settings, isHome, page }: { section: Section; set
       </section>
     );
   }
-  if (["featureCards", "statistics"].includes(section.type)) {
-    const isStats = section.type === "statistics";
+  if (section.type === "statistics") {
     return (
-      <section className={`section values-section${isStats ? " values-section--stats" : ""}`}>
+      <section className="section stats-band">
+        <div className="wrap">
+          <div className="stats-band__head">
+            <span className="section-eyebrow section-eyebrow--light">Operational capacity</span>
+            <h2>{data.heading}</h2>
+            {data.description && <p className="stats-band__sub">{data.description}</p>}
+          </div>
+          <dl className="stats-band__grid">
+            {(data.items ?? []).map((item, index) => (
+              <div className="stats-band__item" key={index}>
+                <dt>{item.title}</dt>
+                <dd className="stats-band__value">{item.value}</dd>
+                {item.description && <dd className="stats-band__detail">{item.description}</dd>}
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    );
+  }
+  if (section.type === "featureCards") {
+    return (
+      <section className="section values-section">
         <div className="wrap">
           <div className="section-head">
-            <span className="section-eyebrow">{isStats ? "Operational capacity" : "Capabilities"}</span>
+            <span className="section-eyebrow">Capabilities</span>
             <h2>{data.heading}</h2>
             {data.description && <p>{data.description}</p>}
           </div>
-          <div className={`values-grid${section.type === "featureCards" ? " values-grid--features" : ""}`}>
+          <div className="values-grid values-grid--features">
             {(data.items ?? []).map((item, index) => (
               <article key={index}>
-                {isStats && <span className="cms-stat-value">{item.value}</span>}
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
               </article>
