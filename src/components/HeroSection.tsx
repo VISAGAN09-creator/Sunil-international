@@ -1,7 +1,7 @@
 import HeroBannerSlider from "@/components/HeroBannerSlider";
 import { defaultHeroSlides } from "@/lib/warehousePhotos";
 
-const HeroSection = () => (
+const HeroSection = ({ headingLevel = 1 }: { headingLevel?: 1 | 2 }) => (
   <HeroBannerSlider
     heading="Your Trusted Warehousing Partner in Chennai"
     subheading="Secure storage, efficient cargo handling and dependable warehouse solutions designed to support your business operations."
@@ -11,7 +11,8 @@ const HeroSection = () => (
     secondaryButtonText="Request a Warehouse Quotation"
     secondaryButtonUrl="/contact"
     slides={defaultHeroSlides}
-    headingId="hero-h"
+    headingId={headingLevel === 1 ? "hero-h" : "hero-banner-h"}
+    headingLevel={headingLevel}
   />
 );
 

@@ -97,7 +97,8 @@
   font-weight: 600;
 }
 
-.hero.hero--banner h1 {
+.hero.hero--banner h1,
+.hero.hero--banner h2 {
   margin: 0;
   min-width: 0;
   max-width: 18ch;
@@ -110,7 +111,8 @@
   line-height: 1.06;
 }
 
-.hero.hero--banner h1::after {
+.hero.hero--banner h1::after,
+.hero.hero--banner h2::after {
   content: "";
   display: block;
   width: 64px;

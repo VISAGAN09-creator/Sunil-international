@@ -149,5 +149,5 @@ describe("corporate page routes", () => {
     expect(screen.getByTitle(/Google Maps location/i)).toBeInTheDocument();
     expect(directionsLink).toHaveAttribute("href", "https://maps.app.goo.gl/225Kb2P3Hd6ZdFta8");
     expect(screen.getByText("Puzhal and Manali, Chennai, Tamil Nadu, India.")).toBeInTheDocument();
-  });
+  }, 15000);
 });

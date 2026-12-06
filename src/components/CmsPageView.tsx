@@ -33,6 +33,10 @@ import ManagedImage from "@/components/ManagedImage";
 import PageBanner from "@/components/PageBanner";
 import PageMeta from "@/components/PageMeta";
 import ScrollReveal from "@/components/ScrollReveal";
+import Warehouse3DExplorer from "@/components/Warehouse3DExplorer";
+import WarehouseCollageSection from "@/components/WarehouseCollageSection";
+import WarehouseStatementSection from "@/components/WarehouseStatementSection";
+import WarehouseWalkthroughCanvas from "@/components/WarehouseWalkthroughCanvas";
 import { usePublishedPage, useSiteSettings } from "@/hooks/useCms";
 import { usePublishedGalleryPhotos } from "@/hooks/useGalleryAssets";
 import type { PageFields, SectionData, SectionType, SiteSettings } from "@/lib/cms";
@@ -138,6 +142,7 @@ function CmsSection({
         secondaryButtonUrl={data.secondaryButtonUrl}
         slides={slides}
         headingId={`cms-${section.id}`}
+        headingLevel={isHome ? 2 : 1}
       />
     );
   }
@@ -488,11 +493,27 @@ export default function CmsPageView({ slug, page, sections, preview = false }: {
   const isHome = slug === "home";
   const showContactForm = slug === "contact";
   const contactInfoIdx = showContactForm ? ordered.findIndex((s) => s.type === "contactInformation") : -1;
+  const heroSection = ordered.find((s) => s.type === "hero") as (Section & SectionData) | undefined;
+  const defaultHeroTitle = "Welcome to Sunil International";
+  const homeWalkthroughTitle =
+    page.pageTitle && page.pageTitle !== defaultHeroTitle
+      ? page.pageTitle
+      : heroSection?.heading && heroSection.heading !== defaultHeroTitle
+        ? heroSection.heading
+        : "Your Trusted Warehousing Partner in Chennai";
 
   return (
     <>
       {!preview && <PageMeta title={page.metaTitle} description={page.metaDescription} />}
       {!isHome && <PageBanner title={page.pageTitle} description={page.pageDescription} />}
+      {isHome && !preview && (
+        <>
+          <WarehouseWalkthroughCanvas heading={homeWalkthroughTitle} headingId="home-walkthrough-h" />
+          <WarehouseCollageSection />
+          <WarehouseStatementSection />
+          <Warehouse3DExplorer />
+        </>
+      )}
       {showContactForm && contactInfoIdx !== -1 ? (
         <>
           {ordered.slice(0, contactInfoIdx).map((section) => (

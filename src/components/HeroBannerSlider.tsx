@@ -15,6 +15,7 @@ interface HeroBannerSliderProps {
   secondaryButtonUrl?: string;
   slides: HeroSlideItem[];
   headingId?: string;
+  headingLevel?: 1 | 2;
 }
 
 const safeHref = (value?: string) => (value && (value.startsWith("/") || /^https:\/\//i.test(value)) ? value : "");
@@ -60,6 +61,7 @@ export default function HeroBannerSlider({
   secondaryButtonUrl,
   slides,
   headingId = "hero-h",
+  headingLevel = 1,
 }: HeroBannerSliderProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -145,7 +147,7 @@ export default function HeroBannerSlider({
         <div className="hero-banner__grid">
           <div className="hero-banner__content">
             <span className="hero-banner__badge">Puzhal and Manali, Chennai</span>
-            {heading && <h1 id={headingId}>{heading}</h1>}
+            {heading && (headingLevel === 2 ? <h2 id={headingId}>{heading}</h2> : <h1 id={headingId}>{heading}</h1>)}
             {leadText && <p className="hero__lead hero-banner__lead">{leadText}</p>}
             {showSupporting && <p className="hero__supporting-copy hero-banner__supporting">{description}</p>}
             <div className="btn-row hero-banner__actions">
