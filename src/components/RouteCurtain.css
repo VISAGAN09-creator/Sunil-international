@@ -1,0 +1,86 @@
+.route-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 990;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(168deg, var(--brand-blue, #004DB2) 0%, var(--brand-blue-dark, #003885) 100%);
+  transform: translate3d(0, -108%, 0);
+  visibility: hidden;
+  will-change: transform;
+  overflow: hidden;
+}
+
+.route-curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: min(24vw, 320px) 100%, 100% 140px;
+  pointer-events: none;
+}
+
+.route-curtain__sill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--brand-orange, #F58220);
+}
+
+.route-curtain__brand {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 0 24px;
+  color: var(--brand-white, #FFFFFF);
+}
+
+.route-curtain__logo-frame {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 18px 42px rgba(0, 22, 56, 0.28);
+  padding: 8px;
+}
+
+.route-curtain__logo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.route-curtain__eyebrow {
+  font-family: var(--font-outlier, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.route-curtain__route {
+  font-family: var(--font-display, "Space Grotesk", sans-serif);
+  font-size: clamp(1.35rem, 2.8vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--brand-white, #FFFFFF);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-curtain {
+    display: none;
+  }
+}

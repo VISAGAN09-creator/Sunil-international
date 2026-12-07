@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Outlet, useLocation, Link } from "react-router-dom";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import RouteCurtain from "@/components/RouteCurtain";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { useSiteSettings } from "@/hooks/useCms";
 
@@ -48,6 +49,7 @@ const SiteLayout = () => {
 
   return (
     <>
+      <RouteCurtain pathname={pathname} logoSrc={settings.logoUrl || "/images/sunillogo.png"} />
       <Navbar />
       <main id="main-content" className={pathname === "/" ? "home-page" : "sub-page"}>
         <Outlet />

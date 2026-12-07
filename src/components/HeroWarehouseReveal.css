@@ -1,0 +1,581 @@
+/* Hero: The Warehouse Reveal — Light Architectural Structural System */
+
+.hero.hero-reveal {
+  position: relative;
+  min-height: calc(100svh - 0px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: calc(var(--nav) + var(--nav-utility) + clamp(18px, 2.5vw, 32px));
+  padding-bottom: clamp(22px, 3vw, 36px);
+  background: var(--brand-white, #FFFFFF);
+  color: var(--brand-ink, #111820);
+  overflow: hidden;
+  border-bottom: 1px solid var(--brand-border, #DCE2E8);
+}
+
+/* Mercedes-inspired Logo Blue Entrance Garage-Door Curtain */
+.hero-reveal__curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 32;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  background: linear-gradient(168deg, var(--brand-blue, #004DB2) 0%, var(--brand-blue-dark, #003885) 100%);
+  border-bottom: 4px solid var(--brand-orange, #F58220);
+  will-change: transform;
+}
+
+.hero-reveal__curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 96px 96px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal__curtain {
+    display: none;
+  }
+}
+
+/* Subtle Architectural Structural Grid Background */
+.hero-reveal__grid-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--hero-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hero-grid-line) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 85%, transparent 100%);
+}
+
+.hero-reveal__pillar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(0, 77, 178, 0.16) 0%, rgba(16, 24, 32, 0.08) 70%, transparent 100%);
+}
+.hero-reveal__pillar--left { left: max(24px, calc((100% - 1320px) / 2)); }
+.hero-reveal__pillar--mid { left: 52%; opacity: 0.65; }
+.hero-reveal__pillar--right { right: max(24px, calc((100% - 1320px) / 2)); }
+
+/* Overhead Warehouse Gantry Bridge Span */
+.hero-reveal__gantry {
+  position: relative;
+  z-index: 2;
+  margin-bottom: clamp(16px, 2.2vw, 28px);
+}
+
+.hero-reveal__gantry-beam {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 14px;
+  background: var(--brand-dark, #101820);
+  color: var(--brand-white, #FFFFFF);
+  border-left: 4px solid var(--brand-orange, #F58220);
+  border-right: 4px solid var(--brand-blue, #004DB2);
+  font-family: var(--font-outlier, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-reveal__gantry-coords {
+  color: var(--p-inv-muted, #C2CAD3);
+}
+
+.hero-reveal__wrap {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(24px, 3vw, 40px);
+}
+
+.hero-reveal__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 60px);
+}
+
+/* Left Typography Column */
+.hero-reveal__copy-col {
+  display: grid;
+  gap: clamp(12px, 1.6vw, 18px);
+  align-content: center;
+  min-width: 0;
+}
+
+.hero-reveal__eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-reveal__signal {
+  width: 10px;
+  height: 10px;
+  background: var(--brand-orange, #F58220);
+  flex: none;
+}
+
+.hero-reveal__eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--brand-blue, #004DB2);
+  text-transform: uppercase;
+}
+
+.hero-reveal__brand-lockup {
+  display: grid;
+  gap: 0;
+  margin-block: 2px 4px;
+}
+
+.hero-reveal__mask {
+  overflow: hidden;
+}
+
+.hero-reveal__brand-line {
+  display: block;
+  font-family: var(--font-wordmark);
+  font-size: clamp(2.55rem, 5.4vw, 5.1rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+  color: var(--brand-dark, #101820);
+  text-transform: uppercase;
+}
+
+.hero-reveal__brand-line--blue {
+  color: var(--brand-blue, #004DB2);
+}
+
+.hero-reveal__headline {
+  margin: 0;
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.3vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--brand-ink, #111820);
+}
+
+.hero-reveal__lead {
+  margin: 0;
+  max-width: 52ch;
+  font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+  line-height: 1.55;
+  color: var(--brand-secondary-strong, #4F5864);
+}
+
+.hero-reveal__supporting {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--brand-secondary, #68717D);
+}
+
+.hero-reveal__actions {
+  margin-top: 6px;
+}
+
+/* Right Column: Overhead Hoist Rig + Suspended Branded Warehouse Container */
+.hero-reveal__rig-col {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.hero-reveal__hoist-rig {
+  width: min(86%, 440px);
+  display: grid;
+  justify-items: center;
+}
+
+.hero-reveal__trolley {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  background: var(--brand-dark-2, #171D24);
+  color: var(--brand-white, #FFFFFF);
+  border-bottom: 3px solid var(--brand-blue, #004DB2);
+  font-family: var(--font-outlier, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.hero-reveal__trolley-light {
+  width: 7px;
+  height: 7px;
+  background: var(--brand-orange, #F58220);
+}
+
+.hero-reveal__cables {
+  width: 68%;
+  height: 26px;
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 14px;
+}
+
+.hero-reveal__cable {
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(180deg, #101820 0%, #68717D 100%);
+}
+
+.hero-reveal__spreader {
+  width: 82%;
+  display: flex;
+  align-items: center;
+}
+
+.hero-reveal__spreader-bar {
+  flex: 1;
+  height: 7px;
+  background: var(--brand-dark, #101820);
+}
+
+.hero-reveal__twistlock {
+  width: 14px;
+  height: 12px;
+  background: var(--brand-orange, #F58220);
+}
+
+/* Suspended Warehouse Container Module */
+.hero-reveal__container {
+  width: 100%;
+  background: var(--brand-dark, #101820);
+  border: 2px solid var(--brand-dark, #101820);
+  border-radius: var(--r-md, 6px);
+  box-shadow:
+    0 28px 60px rgba(16, 24, 32, 0.18),
+    0 6px 18px rgba(0, 77, 178, 0.12);
+  overflow: hidden;
+  transition: transform 350ms var(--ease-out);
+}
+
+.hero-reveal__container-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--brand-blue, #004DB2);
+  color: var(--brand-white, #FFFFFF);
+}
+
+.hero-reveal__container-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hero-reveal__container-brand img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex: none;
+  background: var(--brand-white, #FFFFFF);
+  border-radius: 3px;
+  padding: 2px;
+}
+
+.hero-reveal__container-brand div {
+  display: grid;
+  line-height: 1.15;
+}
+
+.hero-reveal__container-brand strong {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--brand-white, #FFFFFF);
+}
+
+.hero-reveal__container-brand span {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.hero-reveal__container-index {
+  font-family: var(--font-outlier, monospace);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--brand-orange, #F58220);
+  background: var(--brand-dark, #101820);
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warehouse Photographic Viewport Inside Container */
+.hero-reveal__viewport {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--brand-dark-2, #171D24);
+  overflow: hidden;
+}
+
+.hero-reveal__slides {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-reveal__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+
+.hero-reveal__slide.is-active {
+  opacity: 1;
+}
+
+.hero-reveal__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.04);
+  transition: transform 5500ms var(--ease-out);
+}
+
+.hero-reveal__slide.is-active img {
+  transform: scale(1);
+}
+
+.hero-reveal__viewport-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 24, 32, 0.08) 0%, transparent 45%, rgba(16, 24, 32, 0.82) 100%);
+  pointer-events: none;
+}
+
+.hero-reveal__corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  z-index: 2;
+  pointer-events: none;
+}
+.hero-reveal__corner--tl { top: 10px; left: 10px; border-top: 2px solid var(--brand-orange); border-left: 2px solid var(--brand-orange); }
+.hero-reveal__corner--tr { top: 10px; right: 10px; border-top: 2px solid var(--brand-orange); border-right: 2px solid var(--brand-orange); }
+.hero-reveal__corner--bl { bottom: 48px; left: 10px; border-bottom: 2px solid rgba(255, 255, 255, 0.5); border-left: 2px solid rgba(255, 255, 255, 0.5); }
+.hero-reveal__corner--br { bottom: 48px; right: 10px; border-bottom: 2px solid rgba(255, 255, 255, 0.5); border-right: 2px solid rgba(255, 255, 255, 0.5); }
+
+.hero-reveal__viewport-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  color: var(--brand-white, #FFFFFF);
+}
+
+.hero-reveal__slide-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--brand-white, #FFFFFF);
+}
+
+.hero-reveal__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.hero-reveal__ctrl-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(16, 24, 32, 0.72);
+  color: var(--brand-white, #FFFFFF);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.hero-reveal__ctrl-btn:hover {
+  background: var(--brand-orange, #F58220);
+  border-color: var(--brand-orange, #F58220);
+}
+
+.hero-reveal__container-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--brand-dark-2, #171D24);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-outlier, monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: var(--p-inv-muted, #C2CAD3);
+}
+
+/* Bottom Architectural Spec Strip */
+.hero-reveal__footer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-top: 18px;
+  padding-right: 76px;
+  border-top: 1px solid var(--brand-border, #DCE2E8);
+}
+
+.hero-reveal__specs {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+}
+
+.hero-reveal__specs > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.hero-reveal__specs dt {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-secondary, #68717D);
+}
+
+.hero-reveal__specs dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--brand-dark, #101820);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-reveal__scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--brand-border, #DCE2E8);
+  border-radius: var(--r-sm, 4px);
+  background: var(--brand-neutral, #F3F5F7);
+  color: var(--brand-dark, #101820);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.hero-reveal__scroll-cue:hover {
+  border-color: var(--brand-blue, #004DB2);
+  background: var(--brand-blue, #004DB2);
+  color: var(--brand-white, #FFFFFF);
+}
+
+@media (max-width: 63.9375rem) {
+  .hero.hero-reveal {
+    min-height: auto;
+    padding-top: calc(var(--nav) + 20px);
+    padding-bottom: 32px;
+  }
+
+  .hero-reveal__footer-strip {
+    padding-right: 0;
+  }
+
+  .hero-reveal__pillar--mid {
+    display: none;
+  }
+
+  .hero-reveal__stage {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .hero-reveal__gantry-coords {
+    display: none;
+  }
+}
+
+@media (max-width: 39.9375rem) {
+  .hero-reveal__cables {
+    height: 18px;
+  }
+
+  .hero-reveal__specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    width: 100%;
+  }
+
+  .hero-reveal__scroll-cue {
+    display: none;
+  }
+
+  .hero-reveal__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .hero-reveal__actions .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal__slide,
+  .hero-reveal__slide img {
+    transition: none;
+    transform: none;
+  }
+}

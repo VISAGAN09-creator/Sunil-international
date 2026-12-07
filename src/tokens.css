@@ -1,103 +1,128 @@
-/* Hallmark v2.0.0 · custom · site: Sunil International Public Warehouse · brand: #004DB2 / #F58220 */
-/* Critique: bring real warehouse photography forward across every page, add smooth transform/opacity motion, and keep every color tokenized. */
+/* Sunil International Public Warehouse — Finalized Design Tokens */
 :root {
   color-scheme: light;
 
-  /* Official Brand Palette */
+  /* Finalized Brand Palette */
   --brand-blue: #004DB2;
-  --brand-blue-dark: #003985;
-  --brand-navy: #0B1F44;
+  --brand-blue-dark: #003885;
+  --brand-blue-soft: #EEF4FC;
+  --brand-blue-border: #C7DAFA;
+  --brand-blue-tint: #9FC2F5;
+  --brand-blue-card-border: #CFE0FC;
+
+  --brand-white: #FFFFFF;
   --brand-orange: #F58220;
   --brand-orange-hover: #DC6D10;
-  --brand-grey: #F3F4F6;
-  --brand-blue-soft: #EAF2FF;
-  --brand-blue-border: #CFE0FA;
-  --brand-blue-tint: #BFDBFE;
-  --brand-blue-card-border: #D3E3FD;
-  --brand-ink: #0F172A;
-  --brand-secondary: #475569;
-  --brand-muted-light: #94A3B8;
-  --brand-border: #E2E8F0;
-  --brand-white: #FFFFFF;
+
+  --brand-dark: #101820;
+  --brand-dark-2: #171D24;
+  --brand-navy: #101820; /* Alias for compatibility */
+
+  --brand-neutral: #F3F5F7;
+  --brand-grey: #F3F5F7; /* Alias for compatibility */
+  --brand-ink: #111820;
+  --brand-secondary: #68717D;
+  --brand-secondary-strong: #4F5864;
+  --brand-muted-light: #939CA8;
+  --brand-border: #DCE2E8;
+  --brand-border-dark: rgba(255, 255, 255, 0.12);
+
   --brand-danger: #B42318;
   --brand-whatsapp: #25D366;
   --brand-whatsapp-hover: #1EBE5D;
 
-  /* Translucent & Scrim Tokens */
-  --hero-scrim-start: rgba(11, 31, 68, 0.86);
-  --hero-scrim-mid: rgba(11, 31, 68, 0.56);
+  /* Architectural Surface & Overlay Tokens */
+  --hero-grid-line: rgba(16, 24, 32, 0.055);
+  --hero-scrim-start: rgba(16, 24, 32, 0.88);
+  --hero-scrim-mid: rgba(16, 24, 32, 0.54);
   --hero-scrim-end: rgba(0, 77, 178, 0.22);
-  --hero-scrim-bottom: rgba(11, 31, 68, 0.72);
-  --glass-surface-subtle: rgba(255, 255, 255, 0.06);
-  --glass-surface: rgba(255, 255, 255, 0.1);
+  --hero-scrim-bottom: rgba(16, 24, 32, 0.78);
+
+  --glass-surface-subtle: rgba(255, 255, 255, 0.05);
+  --glass-surface: rgba(255, 255, 255, 0.09);
   --glass-surface-medium: rgba(255, 255, 255, 0.12);
   --glass-surface-hover: rgba(255, 255, 255, 0.18);
-  --glass-surface-bright: rgba(255, 255, 255, 0.22);
-  --glass-border-subtle: rgba(255, 255, 255, 0.12);
-  --glass-border: rgba(255, 255, 255, 0.24);
-  --glass-border-strong: rgba(255, 255, 255, 0.55);
-  --glass-dark: rgba(11, 31, 68, 0.62);
-  --banner-glow: rgba(245, 130, 32, 0.22);
-  --banner-glow-subtle: rgba(245, 130, 32, 0.2);
-  --banner-weave: rgba(255, 255, 255, 0.035);
-  --banner-weave-subtle: rgba(255, 255, 255, 0.03);
-  --backdrop-dark: rgba(11, 31, 68, 0.84);
-  --backdrop-lightbox: rgba(11, 31, 68, 0.82);
-  --shadow-nav: rgba(15, 23, 42, 0.08);
-  --shadow-card: rgba(0, 77, 178, 0.1);
-  --shadow-card-subtle: rgba(0, 77, 178, 0.08);
-  --shadow-card-light: rgba(15, 23, 42, 0.06);
-  --shadow-card-dark: rgba(15, 23, 42, 0.12);
-  --shadow-lightbox: rgba(15, 23, 42, 0.35);
-  --shadow-fab: rgba(17, 74, 38, 0.26);
+  --glass-surface-bright: rgba(255, 255, 255, 0.24);
+  --glass-border-subtle: rgba(255, 255, 255, 0.11);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-border-strong: rgba(255, 255, 255, 0.45);
+  --glass-dark: rgba(16, 24, 32, 0.74);
+
+  --backdrop-dark: rgba(16, 24, 32, 0.88);
+  --backdrop-lightbox: rgba(16, 24, 32, 0.9);
+  --shadow-nav: rgba(16, 24, 32, 0.08);
+  --shadow-card: rgba(16, 24, 32, 0.08);
+  --shadow-card-subtle: rgba(16, 24, 32, 0.05);
+  --shadow-card-light: rgba(16, 24, 32, 0.06);
+  --shadow-card-dark: rgba(16, 24, 32, 0.24);
+  --shadow-lightbox: rgba(10, 14, 18, 0.48);
   --shadow-fab-soft: rgba(17, 74, 38, 0.25);
+
   --white-soft: rgba(255, 255, 255, 0.92);
-  --white-mid: rgba(255, 255, 255, 0.68);
-  --white-subtle: rgba(255, 255, 255, 0.45);
-  --white-faint: rgba(255, 255, 255, 0.14);
+  --white-mid: rgba(255, 255, 255, 0.72);
+  --white-subtle: rgba(255, 255, 255, 0.48);
+  --white-faint: rgba(255, 255, 255, 0.12);
 
   /* Shared Semantic Tokens (compatible with public site & Admin) */
   --p-bg: var(--brand-white);
-  --p-surface: var(--brand-blue-soft);
-  --p-surface-muted: var(--brand-grey);
+  --p-surface: var(--brand-neutral);
+  --p-surface-muted: var(--brand-neutral);
   --p-ink: var(--brand-ink);
   --p-muted: var(--brand-secondary);
   --p-accent: var(--brand-blue);
   --p-accent-ink: var(--brand-white);
   --p-action: var(--brand-blue);
   --p-action-ink: var(--brand-white);
-  --p-inv-bg: var(--brand-navy);
-  --p-inv-surface: #132C5C;
+  --p-inv-bg: var(--brand-dark);
+  --p-inv-surface: var(--brand-dark-2);
   --p-inv-ink: var(--brand-white);
-  --p-inv-muted: #CBD5E1;
-  --p-inv-accent: #93C5FD;
-  --p-inv-accent-ink: var(--brand-navy);
+  --p-inv-muted: #C2CAD3;
+  --p-inv-accent: #7FB2F8;
+  --p-inv-accent-ink: var(--brand-dark);
   --p-inv-action: var(--brand-orange);
   --p-inv-action-ink: var(--brand-white);
 
+  --color-paper: var(--brand-white);
+  --color-ink: var(--brand-ink);
+  --color-muted: var(--brand-secondary);
+  --color-accent: var(--brand-blue);
   --color-rule: var(--brand-border);
-  --color-rule-2: #EEF2F6;
+  --color-rule-2: #E7ECF0;
   --color-focus: var(--brand-blue);
 
   /* Typography */
-  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  --font-wordmark: "Anton", Impact, "Arial Narrow", sans-serif;
   --font-text: "Inter", system-ui, -apple-system, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
-  --display-weight: 700;
-  --display-tracking: -0.025em;
-  --display-tracking-xl: -0.03em;
+  --font-outlier: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* Radii & Layout */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 18px;
-  --nav: 84px;
+  --display-weight: 700;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+
+  /* Architectural Geometry & Radii */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 10px;
+  --r-btn: 4px;
+
+  /* Spacing & Layout */
+  --container: 1320px;
+  --gutter: clamp(18px, 3.5vw, 44px);
+  --nav: 76px;
   --nav-utility: 36px;
+
+  --dur-micro: 150ms;
+  --dur-short: 240ms;
+  --dur-long: 520ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 }
 
 @media (max-width: 63.9375rem) {
   :root {
-    --nav: 76px;
+    --nav: 70px;
   }
 }

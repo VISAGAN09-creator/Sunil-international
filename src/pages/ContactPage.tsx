@@ -1,11 +1,14 @@
+import { useRef } from "react";
 import { Mail, MapPin, Navigation, Phone, UserCheck } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 import LocationMap from "@/components/LocationMap";
 import PageBanner from "@/components/PageBanner";
 import PageMeta from "@/components/PageMeta";
 import { useSiteSettings } from "@/hooks/useCms";
+import { useGsapSectionAnimations } from "@/lib/animations";
 
 const ContactPage = () => {
+  const pageRef = useRef<HTMLDivElement>(null);
   const settings = useSiteSettings();
   const phoneHref = `tel:${settings.phone.replace(/[^+\d]/g, "")}`;
   const secondaryPhoneHref = `tel:${settings.secondaryPhone.replace(/[^+\d]/g, "")}`;
@@ -15,8 +18,10 @@ const ContactPage = () => {
   const locationsLabel = settings.locationsText || "Puzhal and Manali, Chennai, Tamil Nadu, India.";
   const managingDirector = settings.managingDirector || "K. Sunil Karunakaran";
 
+  useGsapSectionAnimations(pageRef, []);
+
   return (
-    <>
+    <div ref={pageRef}>
       <PageMeta
         title="Contact Sunil International | Chennai Warehouse Enquiry"
         description="Request a quotation for warehouse space in Chennai. Contact Sunil International Public Warehouse at Puzhal and Manali."
@@ -29,7 +34,7 @@ const ContactPage = () => {
       <ContactSection />
       <section className="section contact-details">
         <div className="wrap contact-details__stack">
-          <div className="contact-details__intro">
+          <div className="contact-details__intro" data-gsap="fade-up">
             <span className="section-eyebrow">Warehouse enquiries</span>
             <h2>Visit or contact our Chennai operations</h2>
             <p>
@@ -39,8 +44,8 @@ const ContactPage = () => {
           </div>
           <div className="contact-details__split">
             <LocationMap />
-            <div className="contact-info-cards">
-              <article className="contact-info-card">
+            <div className="contact-info-cards" data-gsap="stagger-group">
+              <article className="contact-info-card" data-gsap="stagger-item">
                 <div className="contact-info-label">
                   <MapPin size={16} aria-hidden="true" />
                   <span>Address</span>
@@ -56,14 +61,18 @@ const ContactPage = () => {
               </article>
 
               <div className="contact-info-subgrid">
-                <article className="contact-info-card">
+                <article className="contact-info-card" data-gsap="stagger-item">
                   <div className="contact-info-label">
                     <Phone size={16} aria-hidden="true" />
                     <span>Call &amp; Email</span>
                   </div>
                   <ul className="contact-info-list">
-                    <li><a href={phoneHref}>{settings.phone}</a></li>
-                    <li><a href={secondaryPhoneHref}>{settings.secondaryPhone}</a></li>
+                    <li>
+                      <a href={phoneHref}>{settings.phone}</a>
+                    </li>
+                    <li>
+                      <a href={secondaryPhoneHref}>{settings.secondaryPhone}</a>
+                    </li>
                     <li>
                       <a className="contact-info-inline-link" href={`mailto:${settings.email}`}>
                         <Mail size={14} aria-hidden="true" />
@@ -73,7 +82,7 @@ const ContactPage = () => {
                   </ul>
                 </article>
 
-                <article className="contact-info-card">
+                <article className="contact-info-card" data-gsap="stagger-item">
                   <div className="contact-info-label">
                     <UserCheck size={16} aria-hidden="true" />
                     <span>Connect &amp; Leadership</span>
@@ -83,7 +92,11 @@ const ContactPage = () => {
                       <strong>Managing Director</strong>
                       <span>{managingDirector}</span>
                     </li>
-                    <li><a href={whatsappHref} target="_blank" rel="noreferrer">WhatsApp enquiry</a></li>
+                    <li>
+                      <a href={whatsappHref} target="_blank" rel="noreferrer">
+                        WhatsApp enquiry
+                      </a>
+                    </li>
                     <li>
                       <a href={websiteHref} target="_blank" rel="noreferrer">
                         {websiteLabel}
@@ -94,13 +107,13 @@ const ContactPage = () => {
               </div>
             </div>
           </div>
-          <div className="contact-locations-bar">
+          <div className="contact-locations-bar" data-gsap="fade-up">
             <span className="contact-locations-label">Locations:</span>
             <span className="contact-location-pill">{locationsLabel}</span>
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 };
 

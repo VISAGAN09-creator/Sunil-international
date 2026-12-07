@@ -18,6 +18,7 @@ const GalleryPage = () => (
     <ContactCTA
       title="Want to inspect our Chennai facilities in person?"
       description="Schedule a site visit at our Puzhal or Manali warehouses or request a storage quotation."
+      buttonText="Request a Warehouse Quotation"
     />
   </>
 );

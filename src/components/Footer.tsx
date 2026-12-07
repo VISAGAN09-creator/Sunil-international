@@ -33,45 +33,107 @@ const Footer = () => {
                 <p className="footer__location">{settings.locationsText}</p>
               )}
             </div>
+
             <div className="footer__col footer__col--ops">
               <h3>Operations</h3>
               <ul>
-                <li><Link to="/about" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/about")}>About Us</Link></li>
-                <li><Link to="/warehouse-facilities" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/warehouse-facilities")}>Warehouse Facilities</Link></li>
-                <li><Link to="/infrastructure" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/infrastructure")}>Infrastructure</Link></li>
+                <li>
+                  <Link
+                    to="/about"
+                    onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/about")}
+                  >
+                    About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/warehouse-facilities"
+                    onMouseEnter={() =>
+                      typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/warehouse-facilities")
+                    }
+                  >
+                    Warehouse Facilities
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/infrastructure"
+                    onMouseEnter={() =>
+                      typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/infrastructure")
+                    }
+                  >
+                    Infrastructure
+                  </Link>
+                </li>
               </ul>
             </div>
+
             <div className="footer__col footer__col--explore">
               <h3>Explore</h3>
               <ul>
-                <li><Link to="/" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/")}>Home</Link></li>
-                <li><Link to="/gallery" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/gallery")}>Gallery</Link></li>
-                <li><Link to="/contact" onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/contact")}>Contact Us</Link></li>
+                <li>
+                  <Link
+                    to="/"
+                    onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/")}
+                  >
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/gallery"
+                    onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/gallery")}
+                  >
+                    Gallery
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/contact"
+                    onMouseEnter={() => typeof prefetchPublishedRoute === "function" && prefetchPublishedRoute("/contact")}
+                  >
+                    Contact Us
+                  </Link>
+                </li>
               </ul>
             </div>
+
             <div className="footer__col footer__col--contact">
               <h3>Contact</h3>
               <CompanyContactLinks />
-              {Object.entries(settings.socialLinks ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].startsWith("https://")).length > 0 && (
+              {Object.entries(settings.socialLinks ?? {}).filter(
+                (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].startsWith("https://"),
+              ).length > 0 && (
                 <ul className="footer-social-links">
                   {Object.entries(settings.socialLinks)
-                    .filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].startsWith("https://"))
+                    .filter(
+                      (entry): entry is [string, string] =>
+                        typeof entry[1] === "string" && entry[1].startsWith("https://"),
+                    )
                     .map(([name, url]) => (
                       <li key={name}>
-                        <a href={url} target="_blank" rel="noreferrer">{name[0].toUpperCase() + name.slice(1)}</a>
+                        <a href={url} target="_blank" rel="noreferrer">
+                          {name[0].toUpperCase() + name.slice(1)}
+                        </a>
                       </li>
                     ))}
                 </ul>
               )}
             </div>
+
             <div className="footer__col footer__col--map">
               <h3>Location Map</h3>
               <LocationMap variant="footer" />
             </div>
           </div>
+
           <div className="footer__legal">
-            <span>© {new Date().getFullYear()} {copyrightName}. All Rights Reserved.</span>
-            <Link className="credits" to="/gallery">Warehouse &amp; operations gallery</Link>
+            <span>
+              © {new Date().getFullYear()} {copyrightName}. All Rights Reserved.
+            </span>
+            <Link className="credits" to="/gallery">
+              Warehouse &amp; operations gallery
+            </Link>
           </div>
         </div>
       </div>
