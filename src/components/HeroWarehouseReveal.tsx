@@ -242,9 +242,14 @@ export default function HeroWarehouseReveal({
   const currentSlide = slides[normalizedIndex];
 
   const scrollToNext = () => {
-    const next = heroRef.current?.nextElementSibling;
+    const host = heroRef.current;
+    if (!host) return;
+    const next =
+      host.nextElementSibling ??
+      host.parentElement?.nextElementSibling ??
+      document.querySelector("main > section:nth-of-type(2), main > div:nth-of-type(2)");
     if (next) {
-      next.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      next.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
     }
   };
 

@@ -31,12 +31,16 @@ function createMemoryStorage(): Storage {
 }
 
 function clearConsentStorage() {
+  Object.defineProperty(window, "sessionStorage", {
+    value: createMemoryStorage(),
+    configurable: true,
+    writable: true,
+  });
   Object.defineProperty(window, "localStorage", {
     value: createMemoryStorage(),
     configurable: true,
     writable: true,
   });
-  document.cookie = `${COOKIE_CONSENT_STORAGE_KEY}=; Path=/; Max-Age=0`;
   delete document.documentElement.dataset.cookieConsent;
 }
 
@@ -71,7 +75,7 @@ describe("CookieConsent", () => {
     expect(screen.getByRole("region", { name: "Cookie consent notice" })).toBeInTheDocument();
   });
 
-  it("waits 2 seconds before showing the cookie notice and persists Accept All", () => {
+  it("waits 2 seconds before showing the cookie notice and persists Accept All in sessionStorage", () => {
     render(<CookieConsent />);
 
     expect(screen.queryByRole("region", { name: "Cookie consent notice" })).not.toBeInTheDocument();
@@ -95,10 +99,10 @@ describe("CookieConsent", () => {
       necessary: true,
       analytics: true,
       functional: true,
-      version: 2,
+      version: 3,
     });
     expect(document.documentElement.dataset.cookieConsent).toBe("all");
-    expect(document.cookie).toContain(COOKIE_CONSENT_STORAGE_KEY);
+    expect(window.sessionStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBeTruthy();
   });
 
   it("persists Essential Only choice and hides the banner", () => {
@@ -116,7 +120,7 @@ describe("CookieConsent", () => {
       necessary: true,
       analytics: false,
       functional: false,
-      version: 2,
+      version: 3,
     });
     expect(document.documentElement.dataset.cookieConsent).toBe("essential");
   });
@@ -164,15 +168,17 @@ describe("CookieConsent", () => {
     expect(reopenedSwitches[1]).toHaveAttribute("aria-checked", "true");
   });
 
-  it("does not show the banner on return visits when valid consent cookie already exists", () => {
-    const serialized = JSON.stringify({
-      necessary: true,
-      analytics: true,
-      functional: false,
-      updatedAt: "2026-12-08T00:00:00.000Z",
-      version: 2,
-    });
-    document.cookie = `${COOKIE_CONSENT_STORAGE_KEY}=${encodeURIComponent(serialized)}; Path=/; Max-Age=3600`;
+  it("stays hidden within the same tab session when consent was already chosen", () => {
+    window.sessionStorage.setItem(
+      COOKIE_CONSENT_STORAGE_KEY,
+      JSON.stringify({
+        necessary: true,
+        analytics: true,
+        functional: false,
+        updatedAt: "2026-12-08T00:00:00.000Z",
+        version: 3,
+      }),
+    );
 
     render(<CookieConsent />);
 

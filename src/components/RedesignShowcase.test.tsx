@@ -175,4 +175,24 @@ describe("Redesigned Warehouse Experience", () => {
     });
     expect(slides[2]).toHaveClass("is-active");
   });
+
+  it("scrolls to the next section when clicking Scroll to explore even inside a CMS wrapper div", () => {
+    const scrollIntoViewMock = vi.fn();
+    render(
+      <MemoryRouter>
+        <main>
+          <div>
+            <HeroWarehouseReveal slides={defaultHeroSlides} />
+          </div>
+          <section data-testid="next-section">Next</section>
+        </main>
+      </MemoryRouter>,
+    );
+
+    const nextSection = screen.getByTestId("next-section");
+    nextSection.scrollIntoView = scrollIntoViewMock;
+
+    fireEvent.click(screen.getByRole("button", { name: /Scroll to explore/i }));
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+  });
 });

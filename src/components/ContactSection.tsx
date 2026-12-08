@@ -1,10 +1,10 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { csvRow } from "@/lib/csv";
 import { firebaseConfigured } from "@/lib/firebase";
 import { submitEnquiry } from "@/lib/cms";
 import { useSiteSettings } from "@/hooks/useCms";
-import { useGsapSectionAnimations } from "@/lib/animations";
+import { prefersReducedMotion, useGsapSectionAnimations } from "@/lib/animations";
 
 interface FormData {
   fullName: string;
@@ -43,6 +43,8 @@ const readSavedFlag = () => {
 
 const ContactSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const formWrapRef = useRef<HTMLDivElement>(null);
+  const [formVisible, setFormVisible] = useState(() => prefersReducedMotion());
   const [form, setForm] = useState<FormData>(initialForm);
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
   const [statusMessage, setStatusMessage] = useState("");
@@ -55,6 +57,31 @@ const ContactSection = () => {
   const whatsappHref = `https://wa.me/${(settings.phone || "919884006552").replace(/\D/g, "")}`;
 
   useGsapSectionAnimations(sectionRef, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      setFormVisible(true);
+      return;
+    }
+    const target = formWrapRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") {
+      setFormVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setFormVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.16, rootMargin: "0px 0px -10% 0px" },
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   const postToWebhook = async (url: string) => {
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -256,7 +283,10 @@ const ContactSection = () => {
           </div>
         </div>
 
-        <div className="contact-form-wrap" data-gsap="fade-up">
+        <div
+          ref={formWrapRef}
+          className={`contact-form-wrap contact-form-wrap--reveal${formVisible ? " is-revealed" : ""}`}
+        >
           <form className="form enquiry-form" method="post" data-endpoint="" onSubmit={handleSubmit} noValidate>
             <div className="field">
               <label htmlFor="fullName">Name</label>

@@ -3,15 +3,15 @@ export interface CookieConsentPreferences {
   analytics: boolean;
   functional: boolean;
   updatedAt: string;
-  version: 2;
+  version: 3;
 }
 
-export const COOKIE_CONSENT_STORAGE_KEY = "sunil_cookie_consent_v2";
-const LEGACY_CONSENT_STORAGE_KEY = "sunil_cookie_consent_v1";
+export const COOKIE_CONSENT_STORAGE_KEY = "sunil_cookie_consent_v3";
+const LEGACY_KEYS = ["sunil_cookie_consent_v1", "sunil_cookie_consent_v2"] as const;
 export const COOKIE_CONSENT_CHANGE_EVENT = "sunil:cookie-consent-change";
 export const COOKIE_SETTINGS_OPEN_EVENT = "sunil:open-cookie-settings";
 
-const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 180; // 180 days
+let inMemoryFallback: CookieConsentPreferences | null = null;
 
 function parseConsentJson(raw: string | null): CookieConsentPreferences | null {
   if (!raw) return null;
@@ -19,7 +19,7 @@ function parseConsentJson(raw: string | null): CookieConsentPreferences | null {
     const parsed = JSON.parse(raw) as Partial<CookieConsentPreferences>;
     if (
       parsed
-      && parsed.version === 2
+      && parsed.version === 3
       && parsed.necessary === true
       && typeof parsed.analytics === "boolean"
       && typeof parsed.functional === "boolean"
@@ -33,49 +33,26 @@ function parseConsentJson(raw: string | null): CookieConsentPreferences | null {
   }
 }
 
-function readConsentCookie(): string | null {
-  if (typeof document === "undefined") return null;
-  try {
-    const prefix = `${COOKIE_CONSENT_STORAGE_KEY}=`;
-    const entries = document.cookie ? document.cookie.split(";") : [];
-    for (const entry of entries) {
-      const trimmed = entry.trim();
-      if (trimmed.startsWith(prefix)) {
-        return decodeURIComponent(trimmed.slice(prefix.length));
+function clearLegacyConsent(): void {
+  if (typeof window !== "undefined") {
+    try {
+      const storage = window.localStorage;
+      if (storage && typeof storage.removeItem === "function") {
+        for (const key of LEGACY_KEYS) {
+          storage.removeItem(key);
+        }
       }
+    } catch {
+      // Ignore storage errors
     }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function writeConsentCookie(serialized: string): boolean {
-  if (typeof document === "undefined") return false;
-  try {
-    const secureFlag = typeof window !== "undefined" && window.location?.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${COOKIE_CONSENT_STORAGE_KEY}=${encodeURIComponent(serialized)}; Path=/; Max-Age=${CONSENT_MAX_AGE_SECONDS}; SameSite=Lax${secureFlag}`;
-    return readConsentCookie() !== null;
-  } catch {
-    return false;
-  }
-}
-
-function clearLegacyStorage(): void {
-  if (typeof window === "undefined") return;
-  try {
-    const storage = window.localStorage;
-    if (storage && typeof storage.removeItem === "function") {
-      storage.removeItem(LEGACY_CONSENT_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage errors
   }
   if (typeof document !== "undefined") {
-    try {
-      document.cookie = `${LEGACY_CONSENT_STORAGE_KEY}=; Path=/; Max-Age=0`;
-    } catch {
-      // Ignore cookie errors
+    for (const key of LEGACY_KEYS) {
+      try {
+        document.cookie = `${key}=; Path=/; Max-Age=0`;
+      } catch {
+        // Ignore cookie errors
+      }
     }
   }
 }
@@ -97,34 +74,26 @@ function applyConsentAttribute(prefs: CookieConsentPreferences | null): void {
 
 export function readCookieConsent(): CookieConsentPreferences | null {
   if (typeof window === "undefined") return null;
-  clearLegacyStorage();
+  clearLegacyConsent();
 
-  const cookieRaw = readConsentCookie();
-  if (cookieRaw) {
-    const validCookie = parseConsentJson(cookieRaw);
-    if (validCookie) {
-      applyConsentAttribute(validCookie);
-      return validCookie;
-    }
-  }
-
-  // Only fall back to localStorage if document.cookie cannot persist in this environment
   try {
-    const storage = window.localStorage;
+    const storage = window.sessionStorage;
     if (storage && typeof storage.getItem === "function") {
-      const storageRaw = storage.getItem(COOKIE_CONSENT_STORAGE_KEY);
-      const validStored = parseConsentJson(storageRaw);
-      if (validStored) {
-        applyConsentAttribute(validStored);
-        return validStored;
+      const valid = parseConsentJson(storage.getItem(COOKIE_CONSENT_STORAGE_KEY));
+      if (valid) {
+        applyConsentAttribute(valid);
+        return valid;
       }
+      inMemoryFallback = null;
+      applyConsentAttribute(null);
+      return null;
     }
   } catch {
-    // Ignore storage errors
+    // Fall back to in-memory session state when sessionStorage is blocked
   }
 
-  applyConsentAttribute(null);
-  return null;
+  applyConsentAttribute(inMemoryFallback);
+  return inMemoryFallback;
 }
 
 export function saveCookieConsent(selection: {
@@ -136,18 +105,15 @@ export function saveCookieConsent(selection: {
     analytics: Boolean(selection.analytics),
     functional: Boolean(selection.functional),
     updatedAt: new Date().toISOString(),
-    version: 2,
+    version: 3,
   };
 
   if (typeof window !== "undefined") {
-    const serialized = JSON.stringify(next);
-    const cookieSaved = writeConsentCookie(serialized);
+    inMemoryFallback = next;
     try {
-      const storage = window.localStorage;
-      if (cookieSaved && storage && typeof storage.removeItem === "function") {
-        storage.removeItem(COOKIE_CONSENT_STORAGE_KEY);
-      } else if (!cookieSaved && storage && typeof storage.setItem === "function") {
-        storage.setItem(COOKIE_CONSENT_STORAGE_KEY, serialized);
+      const storage = window.sessionStorage;
+      if (storage && typeof storage.setItem === "function") {
+        storage.setItem(COOKIE_CONSENT_STORAGE_KEY, JSON.stringify(next));
       }
     } catch {
       // Ignore storage quota / privacy mode errors so UI still dismisses cleanly

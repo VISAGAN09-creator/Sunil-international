@@ -116,7 +116,7 @@ const About = () => {
               eyebrow="Our mission"
               icon={Target}
               title="Reliable, flexible and transparent warehousing"
-              description="Deliver reliable and cost-effective warehousing solutions; maintain high standards of cargo safety and inventory management; provide flexible storage based on customer requirements; build long-term relationships through transparent business practices; and continually improve operational efficiency."
+              description="Deliver reliable and cost-effective warehousing solutions, maintain high standards of cargo safety and inventory management, provide flexible storage based on customer requirements, build long-term relationships through transparent business practices, and continually improve operational efficiency."
               ctaHref="/contact"
               ctaLabel="Partner with us"
             />
