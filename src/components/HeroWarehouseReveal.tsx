@@ -57,6 +57,8 @@ function HeroActionButton({
   );
 }
 
+const HERO_SLIDE_INTERVAL_MS = 3000;
+
 export default function HeroWarehouseReveal({
   heading = "Your Trusted Warehousing Partner in Chennai",
   subheading = "Secure storage, efficient cargo handling and dependable warehouse solutions designed to support your business operations.",
@@ -72,27 +74,18 @@ export default function HeroWarehouseReveal({
   const heroRef = useRef<HTMLElement>(null);
   const settings = useSiteSettings();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
-  const [mountedUpTo, setMountedUpTo] = useState(1);
 
   const slideCount = slides.length;
   const normalizedIndex = slideCount > 0 ? activeIndex % slideCount : 0;
-  const isPaused = paused || userPaused;
-
-  useEffect(() => {
-    if (slideCount <= 1 || mountedUpTo >= slideCount) return;
-    const timer = window.setTimeout(() => setMountedUpTo(slideCount), 700);
-    return () => window.clearTimeout(timer);
-  }, [slideCount, mountedUpTo]);
+  const isPaused = userPaused;
 
   useEffect(() => {
     if (slideCount <= 1 || isPaused) return;
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
-      setMountedUpTo(slideCount);
       setActiveIndex((current) => (current + 1) % slideCount);
-    }, 5200);
+    }, HERO_SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [slideCount, isPaused]);
 
@@ -231,7 +224,6 @@ export default function HeroWarehouseReveal({
   }, []);
 
   const selectSlide = (index: number) => {
-    setMountedUpTo(slideCount);
     setActiveIndex(index);
   };
 
@@ -261,8 +253,6 @@ export default function HeroWarehouseReveal({
       ref={heroRef}
       className={`hero hero-reveal${isPaused ? " is-paused" : ""}`}
       aria-labelledby={headingId}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {/* Logo-Blue Garage-Door Reveal Curtain */}
       {!prefersReducedMotion() && <div className="hero-reveal__curtain" data-hero="curtain" aria-hidden="true" />}
@@ -380,19 +370,18 @@ export default function HeroWarehouseReveal({
                   {slides.map((slide, index) => {
                     const isActive = index === normalizedIndex;
                     const imgSrc = safeImage(slide.imageUrl);
-                    const shouldLoad = index === 0 || index <= mountedUpTo || isActive;
                     return (
                       <div
                         key={`${slide.imageStoragePath || slide.imageUrl || "slide"}-${index}`}
                         className={`hero-banner__slide hero-reveal__slide${isActive ? " is-active" : ""}`}
                       >
-                        {shouldLoad && (imgSrc || slide.imageStoragePath) && (
+                        {(imgSrc || slide.imageStoragePath) && (
                           <ManagedImage
                             path={slide.imageStoragePath || undefined}
                             src={imgSrc}
                             fallbackSrc={localFallbackPhotoFor(slide.imageUrl, index)}
                             alt={slide.altText ?? "Sunil International warehouse facility in Chennai"}
-                            loading={index === 0 ? "eager" : "lazy"}
+                            loading="eager"
                             decoding="async"
                           />
                         )}
@@ -457,7 +446,7 @@ export default function HeroWarehouseReveal({
               <dd>~100,000 sq. ft.</dd>
             </div>
             <div>
-              <dt>Open-Yard</dt>
+              <dt>Open-yard storage</dt>
               <dd>Additional hardstand</dd>
             </div>
             <div>

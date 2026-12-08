@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import FlipCard from "@/components/FlipCard";
 import HeroWarehouseReveal from "@/components/HeroWarehouseReveal";
@@ -9,7 +9,10 @@ import WarehouseShowcaseSection from "@/components/WarehouseShowcaseSection";
 import About from "@/pages/About";
 import { defaultHeroSlides } from "@/lib/warehousePhotos";
 
-afterEach(() => cleanup());
+afterEach(() => {
+  vi.useRealTimers();
+  cleanup();
+});
 
 describe("Redesigned Warehouse Experience", () => {
   it("renders the Warehouse Reveal hero with Sunil International branding, headline, CTAs, and slide controls", () => {
@@ -56,7 +59,7 @@ describe("Redesigned Warehouse Experience", () => {
     const flipCards = container.querySelectorAll(".flip-grid--services .flip-card");
     expect(flipCards).toHaveLength(9);
 
-    const detailsBtn = screen.getByRole("button", { name: "Flip card to view Cross docking details" });
+    const detailsBtn = screen.getByRole("button", { name: "Flip card to view Cross-docking details" });
     fireEvent.click(detailsBtn);
     expect(flipCards[3]).toHaveClass("is-flipped");
   });
@@ -139,5 +142,37 @@ describe("Redesigned Warehouse Experience", () => {
       screen.getByRole("heading", { level: 2, name: "Built for heavy-duty industrial storage." }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Inspect infrastructure" })).toHaveAttribute("href", "/infrastructure");
+  });
+
+  it("advances HeroWarehouseReveal slides automatically every 3 seconds unless explicitly paused", () => {
+    vi.useFakeTimers();
+    const { container } = render(
+      <MemoryRouter>
+        <HeroWarehouseReveal slides={defaultHeroSlides} />
+      </MemoryRouter>,
+    );
+
+    const slides = container.querySelectorAll(".hero-banner__slide");
+    expect(slides[0]).toHaveClass("is-active");
+
+    // Hovering over the hero section should not freeze autoplay
+    fireEvent.mouseEnter(container.querySelector(".hero-reveal")!);
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(slides[1]).toHaveClass("is-active");
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(slides[2]).toHaveClass("is-active");
+
+    // Explicit pause stops automatic advance
+    fireEvent.click(screen.getByRole("button", { name: "Pause background slideshow" }));
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+    expect(slides[2]).toHaveClass("is-active");
   });
 });

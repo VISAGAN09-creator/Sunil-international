@@ -169,10 +169,10 @@ export const companyWarehousePhotos: (WarehousePhoto & { srcSet?: string; sizes?
   {
     id: "si-bulk-soda-ash-fibc",
     src: "/images/warehouse/photo-09.webp",
-    title: "1000 kg Industrial FIBC Bags",
+    title: "1,000 kg Industrial FIBC Bags",
     description: "Heavy-duty dense chemical bulk bags tiered three-high with intact lifting loops.",
     category: "Bulk Cargo Handling",
-    alt: "Stacked 1000 kg white FIBC jumbo bulk bags inside covered storage facility",
+    alt: "Stacked 1,000 kg white FIBC jumbo bulk bags inside covered storage facility",
   },
   {
     id: "si-bulk-paper-bales",

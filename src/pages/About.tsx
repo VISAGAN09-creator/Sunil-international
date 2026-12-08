@@ -18,7 +18,7 @@ const values = [
   ["Commitment", "Staying responsive to customer cargo schedules and space demands."],
   ["Safety", "Maintaining active premises security, CCTV oversight and orderly bay handling."],
   ["Efficiency", "Driving disciplined inward, storage and outward turnaround across all bays."],
-  ["Customer Satisfaction", "Aligning storage arrangements around real supply chain requirements."],
+  ["Customer satisfaction", "Aligning storage arrangements around real supply chain requirements."],
 ] as const;
 
 const partnerGroups = [

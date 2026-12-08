@@ -21,9 +21,9 @@ const Index = () => (
     <WhyChooseSection />
     <GallerySection preview />
     <ContactCTA
-      title="Space for What Matters."
+      title="Ready to discuss your warehouse requirements in Chennai?"
       description="Looking for reliable warehouse and storage space? Let's discuss your requirements."
-      buttonText="Get in Touch"
+      buttonText="Request a Warehouse Quotation"
       buttonUrl="/contact"
     />
     <ContactSection />

@@ -271,10 +271,11 @@ function CmsSection({
 
   if (section.type === "whyChooseUs") {
     const showVisualStrip = isHome || slug === "infrastructure";
+    const isSafetySection = slug === "infrastructure";
     const visualPhoto = pickLiveWarehousePhoto(
       galleryAssets,
-      slug === "infrastructure" ? "si-covered-high-bay-lighting" : "si-exterior-bay-corridor",
-      slug === "infrastructure"
+      isSafetySection ? "si-covered-high-bay-lighting" : "si-exterior-bay-corridor",
+      isSafetySection
         ? "High-bay warehouse surveillance cameras and LED lighting at Sunil International"
         : "Bay-side truck transport corridor and loading platforms at Sunil International",
       firebaseConfigured,
@@ -282,18 +283,25 @@ function CmsSection({
 
     return (
       <section className="section why-choose-dark">
-        <div className="wrap why-layout">
-          <div className="why-intro" data-gsap="fade-up">
-            <span className="showcase-eyebrow">{slug === "infrastructure" ? "SAFETY & SECURITY" : "LOCATION & RELIABILITY"}</span>
-            <h2>{data.heading ? <WordFade text={data.heading} /> : null}</h2>
-            {data.description && <p>{data.description}</p>}
+        <div className="wrap why-dark-shell">
+          <div className="why-dark-header" data-gsap="fade-up">
+            <div>
+              <span className="showcase-eyebrow">
+                {isSafetySection ? "SAFETY & SECURITY" : "LOCATION & RELIABILITY"}
+              </span>
+              <h2>{data.heading ? <WordFade text={data.heading} /> : null}</h2>
+            </div>
+            {data.description && <p className="why-dark-header__lead">{data.description}</p>}
+          </div>
+
+          <div className={`why-dark-body${showVisualStrip ? "" : " why-dark-body--single"}`}>
             {showVisualStrip && (
-              <figure className="why-choose-media" data-gsap="image-unmask">
+              <figure className="why-choose-media why-choose-media--square" data-gsap="image-unmask">
                 <ManagedImage
                   path={visualPhoto.storagePath}
                   src={visualPhoto.src}
                   fallbackSrc={localFallbackPhotoFor(visualPhoto.src, 3)}
-                  width={960}
+                  width={720}
                   height={720}
                   alt={visualPhoto.alt}
                   loading="eager"
@@ -301,23 +309,24 @@ function CmsSection({
                 />
               </figure>
             )}
-          </div>
-          <dl className="reason-grid-dark" data-gsap="stagger-group">
-            {(data.items ?? []).map((item, index) => {
-              const Icon = pickFeatureIcon(item.title);
-              return (
-                <div className="reason-dark" key={index} data-gsap="stagger-item">
-                  <dt>
+
+            <dl className="reason-grid-dark" data-gsap="stagger-group">
+              {(data.items ?? []).map((item, index) => {
+                const Icon = pickFeatureIcon(item.title);
+                return (
+                  <div className="reason-dark" key={index} data-gsap="stagger-item">
                     <span className="icon-badge" aria-hidden="true">
-                      <Icon size={20} strokeWidth={1.8} />
+                      <Icon size={18} strokeWidth={1.8} />
                     </span>
-                    <span>{item.title}</span>
-                  </dt>
-                  <dd>{item.description}</dd>
-                </div>
-              );
-            })}
-          </dl>
+                    <div className="reason-dark__copy">
+                      <dt>{item.title}</dt>
+                      <dd>{item.description}</dd>
+                    </div>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
         </div>
       </section>
     );

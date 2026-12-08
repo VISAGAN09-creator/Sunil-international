@@ -79,7 +79,7 @@ const CORE_CAPABILITIES = [
   ["General warehousing and storage", "Covered storage arrangements for commercial and industrial goods."],
   ["Cargo inward and outward management", "Systematic receiving, bay allocation, and dispatch documentation."],
   ["Container de-stuffing and stuffing", "Container cargo handling support aligned to operational requirements."],
-  ["Cross docking", "Direct cargo transfer between inbound and outbound vehicles."],
+  ["Cross-docking", "Direct cargo transfer between inbound and outbound vehicles."],
   ["Palletization", "Unitized pallet preparation and wrapping for suitable cargo."],
   ["Break-bulk conversion", "Segregation and conversion of bulk consignments into dispatch lots."],
   ["Loading and unloading", "Dock-level and ground-level loading with forklifts and handling teams."],

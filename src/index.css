@@ -898,35 +898,109 @@ a.nav__utility-item:hover {
   gap: 14px;
 }
 
+.why-dark-shell {
+  display: grid;
+  gap: clamp(24px, 3vw, 36px);
+}
+
+.why-dark-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: end;
+  gap: 16px clamp(24px, 4vw, 56px);
+  padding-bottom: clamp(20px, 2.5vw, 28px);
+  border-bottom: 1px solid var(--brand-border-dark);
+}
+
+.why-dark-header h2 {
+  margin: 8px 0 0;
+  color: var(--brand-white);
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.why-dark-header__lead {
+  margin: 0;
+  color: var(--p-inv-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 48ch;
+  justify-self: end;
+}
+
+.why-dark-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 370px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 3.5vw, 44px);
+}
+
+.why-dark-body--single {
+  grid-template-columns: 1fr;
+}
+
+.why-choose-media--square {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.why-choose-media--square img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
 .reason-grid-dark {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-auto-rows: 1fr;
+  gap: 14px;
 }
 
 .reason-dark {
-  padding: 22px;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 18px 20px;
   border-radius: var(--r-md);
   background: var(--brand-dark);
   border: 1px solid var(--brand-border-dark);
+  transition:
+    border-color var(--dur-micro) ease,
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.reason-dark:hover {
+  border-color: rgba(127, 178, 248, 0.42);
+  transform: translateY(-2px);
+}
+
+.reason-dark__copy {
+  min-width: 0;
 }
 
 .reason-dark dt {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  margin: 0;
   color: var(--brand-white);
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 0.96875rem;
   font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 .reason-dark dd {
-  margin: 10px 0 0;
+  margin: 6px 0 0;
   color: var(--p-inv-muted);
-  font-size: 0.92rem;
-  line-height: 1.55;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 /* Section 6 & Gallery Page: Asymmetrical Photographic Experience */
@@ -2529,6 +2603,8 @@ a.nav__utility-item:hover {
   .about-split,
   .why-choose-top,
   .why-layout,
+  .why-dark-header,
+  .why-dark-body,
   .facilities-split,
   .infrastructure-split,
   .about-profile__grid,
@@ -2538,6 +2614,14 @@ a.nav__utility-item:hover {
   .contact-layout,
   .contact-details__split {
     grid-template-columns: 1fr;
+  }
+
+  .why-dark-header__lead {
+    justify-self: start;
+  }
+
+  .why-choose-media--square {
+    max-width: 380px;
   }
 
   .location-strip-dark,

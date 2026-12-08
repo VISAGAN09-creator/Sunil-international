@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import RouteCurtain from "@/components/RouteCurtain";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import CookieConsent from "@/components/CookieConsent";
 import { useSiteSettings } from "@/hooks/useCms";
 
 const SiteLayout = () => {
@@ -56,6 +57,7 @@ const SiteLayout = () => {
       </main>
       <Footer />
       <WhatsAppButton />
+      <CookieConsent />
       {createPortal(
         <nav
           className="actionbar"

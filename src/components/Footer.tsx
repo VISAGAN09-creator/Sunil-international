@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { Cookie } from "lucide-react";
 import CompanyContactLinks from "@/components/CompanyContactLinks";
 import LocationMap from "@/components/LocationMap";
 import ManagedImage from "@/components/ManagedImage";
+import { openCookieSettings } from "@/lib/cookieConsent";
 import { prefetchPublishedRoute, useSiteSettings } from "@/hooks/useCms";
 
 const Footer = () => {
@@ -131,9 +133,19 @@ const Footer = () => {
             <span>
               © {new Date().getFullYear()} {copyrightName}. All Rights Reserved.
             </span>
-            <Link className="credits" to="/gallery">
-              Warehouse &amp; operations gallery
-            </Link>
+            <div className="footer__legal-links">
+              <button
+                type="button"
+                className="footer__cookie-btn"
+                onClick={openCookieSettings}
+              >
+                <Cookie size={14} aria-hidden="true" />
+                Cookie Settings
+              </button>
+              <Link className="credits" to="/gallery">
+                Warehouse &amp; operations gallery
+              </Link>
+            </div>
           </div>
         </div>
       </div>

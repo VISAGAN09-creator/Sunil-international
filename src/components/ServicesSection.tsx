@@ -44,7 +44,7 @@ const keyServices = [
   { icon: Warehouse, title: "General warehousing and storage", detail: "Covered storage arrangements for commercial and industrial goods." },
   { icon: ClipboardList, title: "Cargo inward and outward management", detail: "Systematic receiving, bay allocation and dispatch documentation." },
   { icon: Container, title: "Container de-stuffing and stuffing", detail: "Container cargo handling support aligned to operational requirements." },
-  { icon: RefreshCw, title: "Cross docking", detail: "Direct cargo transfer between inbound and outbound vehicles." },
+  { icon: RefreshCw, title: "Cross-docking", detail: "Direct cargo transfer between inbound and outbound vehicles." },
   { icon: Boxes, title: "Palletization", detail: "Unitized pallet preparation and wrapping for suitable cargo." },
   { icon: Layers, title: "Break-bulk conversion", detail: "Segregation and conversion of bulk consignments into dispatch lots." },
   { icon: Forklift, title: "Loading and unloading", detail: "Dock-level and ground-level loading with forklifts and handling teams." },

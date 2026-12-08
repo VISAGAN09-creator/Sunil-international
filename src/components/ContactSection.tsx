@@ -29,7 +29,7 @@ const initialForm: FormData = {
 };
 
 const headers = "Full Name,Company Name,Phone,Email,Type of Goods,Storage Duration,Required Space,Message";
-const storageKey = "lory_inquiries";
+const storageKey = "sunil_enquires";
 
 const readSavedFlag = () => {
   try {
@@ -392,8 +392,8 @@ const ContactSection = () => {
               {firebaseConfigured
                 ? "Your enquiry will be sent securely to Sunil International."
                 : endpoint
-                ? "Your enquiry will be sent to Sunil International when you submit this form."
-                : "Until an enquiry endpoint is connected, entries stay in this browser and are not sent."}
+                  ? "Your enquiry will be sent to Sunil International when you submit this form."
+                  : "Until an enquiry endpoint is connected, entries stay in this browser and are not sent."}
             </p>
             <div className="btn-row field--wide">
               <button className="btn btn--primary" type="submit" disabled={isSubmitting}>

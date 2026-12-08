@@ -364,7 +364,7 @@
   height: 100%;
   object-fit: cover;
   transform: scale(1.04);
-  transition: transform 5500ms var(--ease-out);
+  transition: transform 3200ms var(--ease-out);
 }
 
 .hero-reveal__slide.is-active img {
