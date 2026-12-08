@@ -23,7 +23,8 @@ const Navbar = () => {
   const prevScrollY = useRef(0);
   const { pathname } = useLocation();
   const settings = useSiteSettings();
-  const wordmark = settings.navWordmark || "Sunil International Public Warehouse";
+  const rawWordmark = settings.navWordmark || "SUNIL INTERNATIONAL";
+  const wordmark = rawWordmark.replace(/\s+Public Warehouse$/i, "").trim() || "SUNIL INTERNATIONAL";
   const ctaText = settings.navCtaText || "Get in touch";
   const ctaUrl = safeCtaUrl(settings.navCtaUrl);
   const phoneHref = `tel:${(settings.phone || "+91 98840 06552").replace(/[^+\d]/g, "")}`;
@@ -130,12 +131,13 @@ const Navbar = () => {
               path={settings.logoStoragePath || undefined}
               src={settings.logoUrl || "/images/sunillogo.png"}
               alt=""
-              width={44}
-              height={44}
+              width={54}
+              height={54}
             />
           </Link>
           <Link className="nav__wordmark" to="/" onClick={closeMobileMenu}>
-            {wordmark}
+            <span className="nav__wordmark-main">{wordmark}</span>
+            <span className="nav__wordmark-sub">PUBLIC WAREHOUSE</span>
           </Link>
         </div>
 

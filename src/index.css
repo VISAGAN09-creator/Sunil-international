@@ -446,14 +446,14 @@ a.nav__utility-item:hover {
 }
 
 .nav.is-compact:not(:focus-within) .nav__bar {
-  min-height: 62px;
-  height: 62px;
+  min-height: 68px;
+  height: 68px;
 }
 
 .nav__brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
   flex: none;
 }
@@ -465,8 +465,8 @@ a.nav__utility-item:hover {
 }
 
 .nav__logo img {
-  width: 44px;
-  height: 44px;
+  width: 54px;
+  height: 54px;
   flex: none;
   object-fit: contain;
   transition: transform 320ms var(--ease-out), filter 220ms ease;
@@ -478,16 +478,35 @@ a.nav__utility-item:hover {
 }
 
 .nav__wordmark {
-  max-width: 24ch;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  text-decoration: none;
+}
+
+.nav__wordmark-main {
   font-family: var(--font-wordmark);
-  font-size: clamp(1.08rem, 1.45vw, 1.32rem);
+  font-size: clamp(1.38rem, 1.85vw, 1.72rem);
   font-weight: 400;
   letter-spacing: 0.03em;
-  line-height: 1.15;
+  line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--brand-dark);
-  text-decoration: none;
+}
+
+.nav__wordmark-sub {
+  font-family: var(--font-display);
+  font-size: clamp(0.58rem, 0.72vw, 0.68rem);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--brand-secondary-strong);
 }
 
 .nav__links {
@@ -495,7 +514,7 @@ a.nav__utility-item:hover {
   flex: 1;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -509,12 +528,12 @@ a.nav__utility-item:hover {
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding-inline: 11px;
+  height: 42px;
+  padding-inline: 12px;
   border-radius: var(--r-sm);
   color: var(--brand-ink);
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: clamp(0.94rem, 1.05vw, 1.02rem);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -2935,14 +2954,18 @@ a.nav__utility-item:hover {
 
 /* Tablet & Small Desktop (<= 1199px) */
 @media (max-width: 74.9375rem) {
-  .nav__wordmark {
-    font-size: clamp(0.95rem, 1.3vw, 1.15rem);
-    white-space: normal;
+  .nav__wordmark-main {
+    font-size: clamp(1.18rem, 1.5vw, 1.42rem);
+  }
+
+  .nav__wordmark-sub {
+    font-size: 0.54rem;
+    letter-spacing: 0.2em;
   }
 
   .nav__link {
     padding-inline: 8px;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
   }
 
   .footer.closing .footer-grid {
@@ -2976,15 +2999,18 @@ a.nav__utility-item:hover {
     display: none;
   }
 
-  .nav__wordmark {
-    max-width: 22ch;
-    font-size: 1.05rem;
-    white-space: normal;
+  .nav__wordmark-main {
+    font-size: 1.32rem;
+  }
+
+  .nav__wordmark-sub {
+    font-size: 0.56rem;
+    letter-spacing: 0.2em;
   }
 
   .nav__logo img {
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
   }
 
   .nav:not(.is-open) .nav__links,
@@ -3042,10 +3068,10 @@ a.nav__utility-item:hover {
 
   .nav.is-open .nav__link {
     width: 100%;
-    height: 54px;
+    height: 56px;
     padding-inline: 0;
     border-radius: 0;
-    font-size: 1.0625rem;
+    font-size: 1.16rem;
   }
 
   .nav.is-open .nav__link::after {
@@ -3309,14 +3335,18 @@ a.nav__utility-item:hover {
 }
 
 @media (max-width: 23.4375rem) {
-  .nav__wordmark {
-    max-width: 16ch;
-    font-size: 0.94rem;
+  .nav__wordmark-main {
+    font-size: 1.14rem;
+  }
+
+  .nav__wordmark-sub {
+    font-size: 0.5rem;
+    letter-spacing: 0.16em;
   }
 
   .nav__logo img {
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
   }
 }
 

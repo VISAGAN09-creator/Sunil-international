@@ -111,7 +111,7 @@
   /* Spacing & Layout */
   --container: 1320px;
   --gutter: clamp(18px, 3.5vw, 44px);
-  --nav: 76px;
+  --nav: 84px;
   --nav-utility: 36px;
 
   --dur-micro: 150ms;
@@ -123,6 +123,6 @@
 
 @media (max-width: 63.9375rem) {
   :root {
-    --nav: 70px;
+    --nav: 74px;
   }
 }
