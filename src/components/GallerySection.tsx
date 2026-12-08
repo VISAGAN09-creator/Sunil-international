@@ -36,6 +36,50 @@ const GALLERY_CACHE_TTL_MS = 60_000;
 let galleryCache: { items: GalleryPhoto[]; last?: QueryDocumentSnapshot<DocumentData>; hasMore: boolean; fetchedAt: number } | null = null;
 let galleryInFlight: Promise<void> | null = null;
 
+type GallerySpanVariant = "lead" | "wide" | "pair" | "half" | "full" | "std";
+
+function computeGallerySpans(total: number, preview: boolean): GallerySpanVariant[] {
+  if (preview) {
+    return Array.from({ length: total }, (_, idx) => (idx === 0 ? "lead" : idx === 1 ? "pair" : "std"));
+  }
+  const result: GallerySpanVariant[] = [];
+  let remaining = total;
+  let cycle = 0;
+
+  while (remaining > 0) {
+    if (remaining === 1) {
+      result.push("full");
+      break;
+    }
+    if (remaining === 2) {
+      result.push("half", "half");
+      break;
+    }
+    if (remaining === 3) {
+      result.push("std", "std", "std");
+      break;
+    }
+    if (remaining === 4) {
+      result.push("lead", "pair", "half", "half");
+      break;
+    }
+    if (remaining === 6) {
+      result.push("lead", "pair", "half", "half", "half", "half");
+      break;
+    }
+
+    if (cycle % 2 === 0) {
+      result.push("lead", "pair", "std", "std", "std");
+    } else {
+      result.push("pair", "wide", "std", "std", "std");
+    }
+    remaining -= 5;
+    cycle += 1;
+  }
+
+  return result;
+}
+
 const GallerySection = ({ preview = false, heading, description }: GallerySectionProps) => {
   const sectionRef = useRef<HTMLElement>(null);
   const [photos, setPhotos] = useState<GalleryPhoto[]>(() => galleryCache?.items ?? companyWarehousePhotos);
@@ -265,31 +309,52 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
         </div>
 
         {!preview && (
-          <nav className="gallery-categories" aria-label="Gallery categories">
-            <button
-              type="button"
-              aria-pressed={selectedCategory === "All photographs"}
-              onClick={() => setSelectedCategory("All photographs")}
-            >
-              All photographs{" "}
-              <span className="gallery-category-count" aria-hidden="true">
-                {photos.length}
-              </span>
-            </button>
-            {galleryCategories.map((category) => (
+          <>
+            <nav className="gallery-categories" aria-label="Gallery categories">
               <button
-                key={category}
                 type="button"
-                aria-pressed={selectedCategory === category}
-                onClick={() => setSelectedCategory(category)}
+                aria-pressed={selectedCategory === "All photographs"}
+                onClick={() => setSelectedCategory("All photographs")}
               >
-                {category}{" "}
+                All photographs{" "}
                 <span className="gallery-category-count" aria-hidden="true">
-                  {categoryCounts.get(category) ?? 0}
+                  {photos.length}
                 </span>
               </button>
-            ))}
-          </nav>
+              {galleryCategories.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={selectedCategory === category}
+                  onClick={() => setSelectedCategory(category)}
+                >
+                  {category}{" "}
+                  <span className="gallery-category-count" aria-hidden="true">
+                    {categoryCounts.get(category) ?? 0}
+                  </span>
+                </button>
+              ))}
+            </nav>
+
+            <div className="gallery-categories-mobile">
+              <label className="gallery-filter-label" htmlFor="gallery-category-select">
+                Filter photographs
+              </label>
+              <select
+                id="gallery-category-select"
+                className="gallery-filter-select"
+                value={selectedCategory}
+                onChange={(event) => setSelectedCategory(event.target.value)}
+              >
+                <option value="All photographs">All photographs ({photos.length})</option>
+                {galleryCategories.map((category) => (
+                  <option key={category} value={category}>
+                    {category} ({categoryCounts.get(category) ?? 0})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
         )}
 
         {!preview && hasMore && (
@@ -308,42 +373,45 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
             className={`gallery-grid gallery-asym${preview ? " gallery-grid--preview gallery-asym--preview" : ""}`}
             data-gsap="stagger-group"
           >
-            {visiblePhotos.map((photo, index) => {
-              const isLeadSpan = index === 0 || (!preview && index % 7 === 0);
-              const isWideSpan = !preview && index % 7 === 4;
-              return (
-                <figure
-                  key={photo.id}
-                  data-gsap="stagger-item"
-                  className={`gallery-photo${isLeadSpan ? " gallery-photo--lead" : ""}${isWideSpan ? " gallery-photo--wide" : ""}`}
-                >
-                  <button
-                    className="gallery-open"
-                    type="button"
-                    onClick={() => setActivePhoto(photo)}
-                    aria-label={`Open photograph: ${photo.alt}`}
+            {(() => {
+              const variants = computeGallerySpans(visiblePhotos.length, preview);
+              return visiblePhotos.map((photo, index) => {
+                const variant = variants[index] ?? "std";
+                const variantClass = variant !== "std" ? ` gallery-photo--${variant}` : "";
+                return (
+                  <figure
+                    key={photo.id}
+                    data-gsap="stagger-item"
+                    className={`gallery-photo${variantClass}`}
                   >
-                    <ManagedImage
-                      path={photo.storagePath}
-                      src={photo.src}
-                      fallbackSrc={localFallbackPhotoFor(photo.id || photo.src, index)}
-                      srcSet={photo.srcSet}
-                      sizes={photo.sizes}
-                      alt={photo.alt}
-                      width={960}
-                      height={720}
-                      loading={preview || index < 6 ? "eager" : "lazy"}
-                      decoding="async"
-                      data-source={hasCompanyPhotos ? "company" : "stand-in"}
-                      data-subject="warehouse"
-                    />
-                    <span className="gallery-open__zoom" aria-hidden="true">
-                      <Maximize2 size={15} />
-                    </span>
-                  </button>
-                </figure>
-              );
-            })}
+                    <button
+                      className="gallery-open"
+                      type="button"
+                      onClick={() => setActivePhoto(photo)}
+                      aria-label={`Open photograph: ${photo.alt}`}
+                    >
+                      <ManagedImage
+                        path={photo.storagePath}
+                        src={photo.src}
+                        fallbackSrc={localFallbackPhotoFor(photo.id || photo.src, index)}
+                        srcSet={photo.srcSet}
+                        sizes={photo.sizes}
+                        alt={photo.alt}
+                        width={960}
+                        height={720}
+                        loading={preview || index < 6 ? "eager" : "lazy"}
+                        decoding="async"
+                        data-source={hasCompanyPhotos ? "company" : "stand-in"}
+                        data-subject="warehouse"
+                      />
+                      <span className="gallery-open__zoom" aria-hidden="true">
+                        <Maximize2 size={15} />
+                      </span>
+                    </button>
+                  </figure>
+                );
+              });
+            })()}
           </div>
         ) : (
           <p className="gallery-empty" role="status">

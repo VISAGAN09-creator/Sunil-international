@@ -13,6 +13,7 @@ interface FormData {
   email: string;
   goodsType: string;
   storageDuration: string;
+  durationUnit: "weeks" | "months" | "days" | "years";
   requiredSpace: string;
   message: string;
 }
@@ -24,9 +25,20 @@ const initialForm: FormData = {
   email: "",
   goodsType: "",
   storageDuration: "",
+  durationUnit: "weeks",
   requiredSpace: "",
   message: "",
 };
+
+function formatDurationValue(raw: string, unit: FormData["durationUnit"]): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const singular = unit.slice(0, -1);
+    return `${trimmed} ${trimmed === "1" ? singular : unit}`;
+  }
+  return trimmed;
+}
 
 const headers = "Full Name,Company Name,Phone,Email,Type of Goods,Storage Duration,Required Space,Message";
 const storageKey = "sunil_enquires";
@@ -97,7 +109,7 @@ const ContactSection = () => {
           phone: form.phone.trim(),
           email: form.email.trim(),
           goodsType: form.goodsType.trim(),
-          storageDuration: form.storageDuration.trim(),
+          storageDuration: formatDurationValue(form.storageDuration, form.durationUnit),
           requiredSpace: form.requiredSpace.trim(),
           message: form.message.trim() || "None",
           toEmail: settings.email || "sales@sunil-international.com",
@@ -155,7 +167,11 @@ const ContactSection = () => {
       setStatusMessage("Sending enquiry...");
       try {
         try {
-          await submitEnquiry({ ...form, name: form.fullName });
+          await submitEnquiry({
+            ...form,
+            name: form.fullName,
+            storageDuration: formatDurationValue(form.storageDuration, form.durationUnit),
+          });
         } catch (error) {
           console.error("Enquiry submission failed:", error);
           setStatusMessage("The enquiry could not be sent. Your details are still in the form; please try again.");
@@ -203,7 +219,7 @@ const ContactSection = () => {
         form.phone.trim(),
         form.email.trim(),
         form.goodsType.trim(),
-        form.storageDuration.trim(),
+        formatDurationValue(form.storageDuration, form.durationUnit),
         form.requiredSpace.trim(),
         form.message.trim(),
       ];
@@ -375,16 +391,36 @@ const ContactSection = () => {
             </div>
             <div className="field">
               <label htmlFor="storageDuration">Expected storage duration</label>
-              <input
-                id="storageDuration"
-                name="storageDuration"
-                type="text"
-                required
-                value={form.storageDuration}
-                onChange={(e) => handleChange("storageDuration", e.target.value)}
-                aria-invalid={Boolean(errors.storageDuration)}
-                aria-describedby="storageDuration-err"
-              />
+              <div className="duration-field-row">
+                <input
+                  id="storageDuration"
+                  name="storageDuration"
+                  type="text"
+                  placeholder="e.g. 4"
+                  required
+                  value={form.storageDuration}
+                  onChange={(e) => handleChange("storageDuration", e.target.value)}
+                  aria-invalid={Boolean(errors.storageDuration)}
+                  aria-describedby="storageDuration-err"
+                />
+                <select
+                  id="storageDurationUnit"
+                  name="storageDurationUnit"
+                  aria-label="Expected storage duration unit"
+                  value={form.durationUnit}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      durationUnit: e.target.value as FormData["durationUnit"],
+                    }))
+                  }
+                >
+                  <option value="weeks">Weeks</option>
+                  <option value="months">Months</option>
+                  <option value="days">Days</option>
+                  <option value="years">Years</option>
+                </select>
+              </div>
               <p className="field__error" id="storageDuration-err" hidden={!errors.storageDuration}>
                 {errors.storageDuration}
               </p>

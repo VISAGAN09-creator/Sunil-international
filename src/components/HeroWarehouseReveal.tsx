@@ -115,28 +115,18 @@ export default function HeroWarehouseReveal({
         0.04,
       );
 
-      // 1. Structural framework & overhead gantry girder draw in
+      // 1. Structural architectural pillars draw in
       tl.from(
-        "[data-hero='gantry-beam']",
+        "[data-hero='pillar']",
         {
-          scaleX: 0,
-          transformOrigin: "left center",
-          duration: 0.55,
+          scaleY: 0,
+          transformOrigin: "top center",
+          duration: 0.45,
+          stagger: 0.08,
           clearProps: "transform",
         },
         0.24,
       )
-        .from(
-          "[data-hero='pillar']",
-          {
-            scaleY: 0,
-            transformOrigin: "top center",
-            duration: 0.45,
-            stagger: 0.08,
-            clearProps: "transform",
-          },
-          "<0.05",
-        )
         // 2. Gantry trolley slides into position & cables deploy
         .from(
           "[data-hero='trolley']",
@@ -267,16 +257,6 @@ export default function HeroWarehouseReveal({
         <div className="hero-reveal__pillar hero-reveal__pillar--left" data-hero="pillar" />
         <div className="hero-reveal__pillar hero-reveal__pillar--mid" data-hero="pillar" />
         <div className="hero-reveal__pillar hero-reveal__pillar--right" data-hero="pillar" />
-      </div>
-
-      {/* Overhead Warehouse Gantry Bridge System */}
-      <div className="hero-reveal__gantry" aria-hidden="true">
-        <div className="wrap hero-reveal__gantry-inner">
-          <div className="hero-reveal__gantry-beam" data-hero="gantry-beam">
-            <span className="hero-reveal__gantry-label">GANTRY BAY 01 // CHENNAI PUBLIC WAREHOUSE</span>
-            <span className="hero-reveal__gantry-coords">PUZHAL · MANALI · ~100,000 SQ. FT.</span>
-          </div>
-        </div>
       </div>
 
       <div className="wrap hero-reveal__wrap">

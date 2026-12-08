@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, type ComponentType } from "react";
+import { useRef, type ComponentType } from "react";
 import {
   ArrowRight,
   Eye,
@@ -29,8 +29,6 @@ import type { PageFields, SectionData, SectionType, SiteSettings } from "@/lib/c
 import { firebaseConfigured } from "@/lib/firebase";
 import { pickFeatureIcon } from "@/lib/icons";
 import { localFallbackPhotoFor, pickLiveWarehousePhoto, resolveHeroSlides, type LiveGalleryAsset } from "@/lib/warehousePhotos";
-
-const Warehouse3DExplorer = lazy(() => import("@/components/Warehouse3DExplorer"));
 
 type Section = { id: string; type: SectionType; [key: string]: unknown };
 const safeHref = (value?: string) => (value && (value.startsWith("/") || /^https:\/\//i.test(value)) ? value : "");
@@ -170,12 +168,23 @@ function CmsSection({
                 <article className="contact-info-card" data-gsap="stagger-item">
                   <div className="contact-info-label"><UserCheck size={16} aria-hidden="true" /><span>Connect &amp; Leadership</span></div>
                   <ul className="contact-info-list">
-                    <li><strong>Managing Director</strong><span>{managingDirector}</span></li>
-                    <li><a href={whatsappHref} target="_blank" rel="noreferrer">WhatsApp enquiry</a></li>
-                    <li><a href={websiteHref} target="_blank" rel="noreferrer">{websiteLabel}</a></li>
-                    {extraItems?.map((item, index) => (
-                      <li key={index}><strong>{item.title}</strong><span>{item.description}</span></li>
-                    ))}
+                    {(() => {
+                      const mdItem = extraItems?.find(
+                        (item) => /managing director/i.test(item.title) || /managing director/i.test(item.description),
+                      );
+                      const mdName =
+                        mdItem?.title && !/managing director/i.test(mdItem.title)
+                          ? mdItem.title
+                          : mdItem?.description && !/managing director/i.test(mdItem.description)
+                            ? mdItem.description
+                            : managingDirector;
+                      return (
+                        <li>
+                          <strong>{mdName}</strong>
+                          <span>Managing Director</span>
+                        </li>
+                      );
+                    })()}
                   </ul>
                 </article>
               </div>
@@ -574,11 +583,6 @@ export default function CmsPageView({ slug, page, sections, preview = false }: {
             </div>
           ))}
           {isHome && !preview && showcaseAnchorIdx === -1 && <WarehouseShowcaseSection />}
-          {slug === "infrastructure" && !preview && (
-            <Suspense fallback={null}>
-              <Warehouse3DExplorer />
-            </Suspense>
-          )}
           {isHome && !preview && !hasHomeContactInfo && <ContactSection />}
           {showContactForm && <ContactSection />}
         </>

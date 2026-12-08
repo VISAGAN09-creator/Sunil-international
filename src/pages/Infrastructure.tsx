@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef } from "react";
+import { useRef } from "react";
 import { Anchor, Building2, Container, Forklift, Route, ShieldCheck, Users, Warehouse } from "lucide-react";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import ContactCTA from "@/components/ContactCTA";
@@ -6,8 +6,6 @@ import PageBanner from "@/components/PageBanner";
 import PageMeta from "@/components/PageMeta";
 import SecuritySection from "@/components/SecuritySection";
 import { useGsapSectionAnimations } from "@/lib/animations";
-
-const Warehouse3DExplorer = lazy(() => import("@/components/Warehouse3DExplorer"));
 
 const keyMetrics = [
   { icon: Warehouse, value: 100000, prefix: "~", suffix: " sq. ft.", label: "Covered Storage in Operation" },
@@ -98,10 +96,6 @@ const Infrastructure = () => {
       </section>
 
       <SecuritySection />
-
-      <Suspense fallback={null}>
-        <Warehouse3DExplorer />
-      </Suspense>
 
       <section className="section location-section">
         <div className="wrap">

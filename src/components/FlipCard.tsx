@@ -1,6 +1,7 @@
-import { useState, type ComponentType, type FocusEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type ComponentType, type FocusEvent, type MouseEvent } from "react";
 import { ArrowRight, RotateCw, Undo2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { prefersReducedMotion } from "@/lib/animations";
 import "./FlipCard.css";
 
 export interface FlipCardProps {
@@ -20,6 +21,12 @@ export interface FlipCardProps {
 const isHoverDevice = () =>
   typeof window !== "undefined" && Boolean(window.matchMedia?.("(hover: hover) and (pointer: fine)").matches);
 
+const isMobileScrollFlip = () => {
+  if (typeof window === "undefined") return false;
+  const touchOrCoarse = Boolean(window.matchMedia?.("(hover: none), (pointer: coarse)").matches);
+  return touchOrCoarse || window.innerWidth < 768;
+};
+
 export default function FlipCard({
   indexLabel,
   eyebrow,
@@ -33,8 +40,35 @@ export default function FlipCard({
   as = "li",
   dataGsap = "stagger-item",
 }: FlipCardProps) {
+  const innerRef = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(false);
   const [unflippedOnHover, setUnflippedOnHover] = useState(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    if (!isMobileScrollFlip()) return;
+    const el = innerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setFlipped(true);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      {
+        threshold: 0.35,
+        rootMargin: "0px 0px -8% 0px",
+      },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const HeadingTag = headingLevel === 4 ? "h4" : "h3";
   const WrapperTag = as;
@@ -96,7 +130,7 @@ export default function FlipCard({
       onBlur={handleBlur}
       onClick={handleSurfaceClick}
     >
-      <div className="flip-card__inner">
+      <div ref={innerRef} className="flip-card__inner">
         {/* Front Face */}
         <div className="flip-card__face flip-card__face--front">
           <div className="flip-card__top">
