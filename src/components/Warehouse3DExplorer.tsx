@@ -138,8 +138,8 @@ export default function Warehouse3DExplorer() {
     const height = container.clientHeight || 480;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#07152e");
-    scene.fog = new THREE.FogExp2("#07152e", 0.022);
+    scene.background = new THREE.Color("#101820");
+    scene.fog = new THREE.FogExp2("#101820", 0.022);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
     camera.position.set(...DEFAULT_CAMERA_POS);

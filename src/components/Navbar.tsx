@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import ManagedImage from "@/components/ManagedImage";
@@ -18,22 +18,51 @@ const safeCtaUrl = (url?: string) => (url && (url.startsWith("/") || /^https:\/\
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [topHover, setTopHover] = useState(false);
+  const prevScrollY = useRef(0);
   const { pathname } = useLocation();
   const settings = useSiteSettings();
   const wordmark = settings.navWordmark || "Sunil International Public Warehouse";
   const ctaText = settings.navCtaText || "Get in touch";
   const ctaUrl = safeCtaUrl(settings.navCtaUrl);
   const phoneHref = `tel:${(settings.phone || "+91 98840 06552").replace(/[^+\d]/g, "")}`;
+  const isHome = pathname === "/";
 
   useEffect(() => {
     setMenuOpen(false);
+    setCompact(false);
+    setTopHover(false);
+    prevScrollY.current = 0;
   }, [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 18);
+      if (y <= 80) {
+        setCompact(false);
+      } else if (y > prevScrollY.current + 6 && y > 130) {
+        setCompact(true);
+      } else if (y < prevScrollY.current - 6) {
+        setCompact(false);
+      }
+      prevScrollY.current = y;
+    };
+    const onMouseMove = (event: MouseEvent) => {
+      setTopHover(event.clientY <= 112);
+    };
+    const onMouseLeave = () => setTopHover(false);
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    document.addEventListener("mouseleave", onMouseLeave);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseleave", onMouseLeave);
+    };
   }, []);
 
   useEffect(() => {
@@ -66,8 +95,12 @@ const Navbar = () => {
     document.body.classList.remove("nav-locked");
   };
 
+  const isCompact = compact && !topHover && !menuOpen;
+
   return (
-    <header className={`nav nav--centre${menuOpen ? " is-open" : ""}${scrolled ? " is-scrolled" : ""}`}>
+    <header
+      className={`nav nav--centre${isHome ? " nav--home" : ""}${menuOpen ? " is-open" : ""}${scrolled ? " is-scrolled" : ""}${isCompact ? " is-compact" : ""}`}
+    >
       <div className="nav__utility">
         <div className="wrap nav__utility-inner">
           <span className="nav__utility-item">
@@ -86,6 +119,7 @@ const Navbar = () => {
           </div>
         </div>
       </div>
+
       <div className="wrap nav__bar">
         <a className="skip-link" href="#main-content">
           Skip to content
@@ -96,14 +130,15 @@ const Navbar = () => {
               path={settings.logoStoragePath || undefined}
               src={settings.logoUrl || "/images/sunillogo.png"}
               alt=""
-              width={48}
-              height={48}
+              width={44}
+              height={44}
             />
           </Link>
           <Link className="nav__wordmark" to="/" onClick={closeMobileMenu}>
             {wordmark}
           </Link>
         </div>
+
         <nav className="nav__links" id="primary-nav" aria-label="Main navigation">
           {links.map(([to, label]) => (
             <div className="nav__item" key={to}>
@@ -121,6 +156,7 @@ const Navbar = () => {
             </div>
           ))}
         </nav>
+
         <div className="nav__actions">
           {ctaUrl.startsWith("/") ? (
             <Link
@@ -139,6 +175,7 @@ const Navbar = () => {
             </a>
           )}
         </div>
+
         <button
           className="nav__toggle"
           type="button"

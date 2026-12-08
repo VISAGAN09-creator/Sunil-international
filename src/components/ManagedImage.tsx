@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { getDownloadURL, ref } from "firebase/storage";
-import { storage } from "@/lib/firebase";
+import { firebaseConfigured, storage } from "@/lib/firebase";
+import { localFallbackPhotoFor, OFFLINE_FALLBACK_PHOTO } from "@/lib/warehousePhotos";
 
-const allowedImageUrl = (url?: string) => (url && (url.startsWith("/assets/") || url.startsWith("/images/") || /^https:\/\//i.test(url)) ? url : "");
+const allowedImageUrl = (url?: string) =>
+  url && (url.startsWith("/assets/") || url.startsWith("/images/") || url.startsWith("/frames/") || /^https:\/\//i.test(url)) ? url : "";
+
 const downloadUrlCache = new Map<string, Promise<string>>();
 
 function getCachedDownloadUrl(path: string): Promise<string> {
@@ -17,12 +20,40 @@ function getCachedDownloadUrl(path: string): Promise<string> {
   return request;
 }
 
-export default function ManagedImage({ path, src, alt, decoding = "async", ...props }: React.ImgHTMLAttributes<HTMLImageElement> & { path?: string; src?: string }) {
-  const [url, setUrl] = useState(() => allowedImageUrl(src));
+function resolveInitialUrl(src?: string, fallbackSrc?: string): string {
+  const safe = allowedImageUrl(src);
+  if (
+    safe &&
+    import.meta.env.MODE !== "test" &&
+    !firebaseConfigured &&
+    /^\/images\/warehouse\/photo-(?!00\.png$)/i.test(safe)
+  ) {
+    return fallbackSrc || localFallbackPhotoFor(safe);
+  }
+  return safe;
+}
+
+export default function ManagedImage({
+  path,
+  src,
+  fallbackSrc,
+  alt,
+  decoding = "async",
+  onError,
+  ...props
+}: React.ImgHTMLAttributes<HTMLImageElement> & {
+  path?: string;
+  src?: string;
+  fallbackSrc?: string;
+}) {
+  const [url, setUrl] = useState(() => resolveInitialUrl(src, fallbackSrc));
+  const [fallbackUsed, setFallbackUsed] = useState(false);
 
   useEffect(() => {
+    setFallbackUsed(false);
+    const initial = resolveInitialUrl(src, fallbackSrc);
     if (!path || !storage) {
-      setUrl(allowedImageUrl(src));
+      setUrl(initial);
       return;
     }
     let active = true;
@@ -31,12 +62,32 @@ export default function ManagedImage({ path, src, alt, decoding = "async", ...pr
         if (active) setUrl(resolvedUrl);
       })
       .catch(() => {
-        if (active) setUrl(allowedImageUrl(src));
+        if (active) setUrl(initial);
       });
-    return () => { active = false; };
-  }, [path, src]);
+    return () => {
+      active = false;
+    };
+  }, [path, src, fallbackSrc]);
 
-  return url
-    ? <img {...props} src={url} alt={alt ?? ""} decoding={decoding} />
-    : <span className="managed-image-placeholder" role="img" aria-label={alt || "Image unavailable"} />;
+  const handleError: React.ReactEventHandler<HTMLImageElement> = (event) => {
+    onError?.(event);
+    if (!fallbackUsed) {
+      const nextFallback = fallbackSrc || localFallbackPhotoFor(src) || OFFLINE_FALLBACK_PHOTO;
+      if (nextFallback && nextFallback !== url) {
+        setFallbackUsed(true);
+        setUrl(nextFallback);
+        return;
+      }
+    }
+    if (url !== OFFLINE_FALLBACK_PHOTO) {
+      setFallbackUsed(true);
+      setUrl(OFFLINE_FALLBACK_PHOTO);
+    }
+  };
+
+  return url ? (
+    <img {...props} src={url} alt={alt ?? ""} decoding={decoding} onError={handleError} />
+  ) : (
+    <span className="managed-image-placeholder" role="img" aria-label={alt || "Image unavailable"} />
+  );
 }

@@ -1,0 +1,23 @@
+.wf-root {
+  display: inline;
+}
+
+.wf-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.wf-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-word {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

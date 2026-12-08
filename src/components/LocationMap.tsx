@@ -5,7 +5,7 @@ interface LocationMapProps {
   variant?: "contact" | "footer";
 }
 
-const DEFAULT_ADDRESS = "Shed A2/A3, Puzhal Village, Madhavaram, Chennai – 600066.";
+const DEFAULT_ADDRESS = "Shed A2/A3, Puzhal Village, Madhavaram, Chennai – 600066";
 const safeHttpUrl = (value?: string) => (value && /^https?:\/\//i.test(value) ? value : "");
 
 const LocationMap = ({ variant = "contact" }: LocationMapProps) => {

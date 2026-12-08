@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Maximize2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { normalizeWarehousePhotos, type WarehousePhoto } from "@/lib/warehouseMedia";
 import { type QueryDocumentSnapshot, type DocumentData } from "firebase/firestore";
@@ -6,8 +7,8 @@ import { db, firebaseConfigured } from "@/lib/firebase";
 import { listPublishedGallery } from "@/lib/cms";
 import { subscribeGalleryInvalidation } from "@/hooks/useCms";
 import ManagedImage from "@/components/ManagedImage";
-import ScrollReveal from "@/components/ScrollReveal";
-import { companyWarehousePhotos, galleryCategories } from "@/lib/warehousePhotos";
+import { useGsapSectionAnimations } from "@/lib/animations";
+import { companyWarehousePhotos, galleryCategories, localFallbackPhotoFor } from "@/lib/warehousePhotos";
 
 interface GallerySectionProps {
   preview?: boolean;
@@ -36,6 +37,7 @@ let galleryCache: { items: GalleryPhoto[]; last?: QueryDocumentSnapshot<Document
 let galleryInFlight: Promise<void> | null = null;
 
 const GallerySection = ({ preview = false, heading, description }: GallerySectionProps) => {
+  const sectionRef = useRef<HTMLElement>(null);
   const [photos, setPhotos] = useState<GalleryPhoto[]>(() => galleryCache?.items ?? companyWarehousePhotos);
   const [hasCompanyPhotos, setHasCompanyPhotos] = useState(true);
   const [galleryCursor, setGalleryCursor] = useState<QueryDocumentSnapshot<DocumentData> | undefined>(() => galleryCache?.last);
@@ -45,6 +47,8 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
   const [activePhoto, setActivePhoto] = useState<GalleryPhoto | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("All photographs");
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useGsapSectionAnimations(sectionRef, [preview, selectedCategory, photos.length]);
 
   useEffect(() => {
     let active = true;
@@ -61,7 +65,9 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
           setPhotos([...nextPhotos, ...companyWarehousePhotos.filter((p) => !seen.has(p.src) && !seen.has(p.id))]);
           setHasCompanyPhotos(true);
         }
-      } catch { if (active) setLoadError("Gallery images could not be refreshed; showing the available reference photographs."); }
+      } catch {
+        if (active) setLoadError("Gallery images could not be refreshed; showing the available reference photographs.");
+      }
     };
 
     const toGalleryPhoto = (raw: PublishedGalleryDoc & { id?: string }): GalleryPhoto => ({
@@ -154,12 +160,13 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
 
     if (firebaseConfigured && db) {
       void fetchGallery(false);
-      const unsubscribe = typeof subscribeGalleryInvalidation === "function"
-        ? subscribeGalleryInvalidation(() => {
-            galleryCache = null;
-            void fetchGallery(true);
-          })
-        : undefined;
+      const unsubscribe =
+        typeof subscribeGalleryInvalidation === "function"
+          ? subscribeGalleryInvalidation(() => {
+              galleryCache = null;
+              void fetchGallery(true);
+            })
+          : undefined;
       return () => {
         active = false;
         unsubscribe?.();
@@ -167,12 +174,15 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
     }
 
     void loadLegacyMedia();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const loadMore = async () => {
     if (loadingMore || !galleryCursor) return;
-    setLoadingMore(true); setLoadError("");
+    setLoadingMore(true);
+    setLoadError("");
     try {
       const result = await listPublishedGallery(galleryCursor);
       setPhotos((current) => [
@@ -190,9 +200,13 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
           };
         }),
       ]);
-      setGalleryCursor(result.last); setHasMore(result.hasMore);
-    } catch { setLoadError("More gallery images could not be loaded. Please try again."); }
-    finally { setLoadingMore(false); }
+      setGalleryCursor(result.last);
+      setHasMore(result.hasMore);
+    } catch {
+      setLoadError("More gallery images could not be loaded. Please try again.");
+    } finally {
+      setLoadingMore(false);
+    }
   };
 
   useEffect(() => {
@@ -208,85 +222,170 @@ const GallerySection = ({ preview = false, heading, description }: GallerySectio
     }
   }, [activePhoto]);
 
-  const visiblePhotos = (preview ? photos.slice(0, 6) : photos).filter((photo) => selectedCategory === "All photographs" || photo.category === selectedCategory);
+  const visiblePhotos = (preview ? photos.slice(0, 6) : photos).filter(
+    (photo) => selectedCategory === "All photographs" || photo.category === selectedCategory,
+  );
   const categoryCounts = new Map<string, number>();
   photos.forEach((photo) => {
     if (photo.category) categoryCounts.set(photo.category, (categoryCounts.get(photo.category) ?? 0) + 1);
   });
 
   return (
-    <section className={`section gallery-section${preview ? " gallery-section--preview" : ""}`} id="gallery" aria-labelledby="gallery-h">
+    <section
+      ref={sectionRef}
+      className={`section gallery-section${preview ? " gallery-section--preview" : ""}`}
+      id="gallery"
+      aria-labelledby="gallery-h"
+    >
       <div className="wrap">
-        <div className="section-head gallery-head section-head--split">
+        <div className="section-head gallery-head section-head--split" data-gsap="fade-up">
           <div>
-            <span className="section-eyebrow">{preview ? "Facility showcase" : "Categorized archive"}</span>
-            <h2 id="gallery-h">{heading || (preview ? "Warehouse gallery" : "Warehouse and infrastructure photographs")}</h2>
+            <span className="section-eyebrow">{preview ? "05 / FACILITY GALLERY" : "CATEGORIZED ARCHIVE"}</span>
+            <h2 id="gallery-h">
+              {heading || (preview ? "Warehouse gallery" : "Warehouse and infrastructure photographs")}
+            </h2>
             <p>
-              {description || (hasCompanyPhotos
-                ? "Photographs of Sunil International’s warehouse bays, dock facilities, cargo handling, and premises."
-                : "Licensed warehouse reference photographs; they do not depict Sunil International premises.")}
+              {description ||
+                (hasCompanyPhotos
+                  ? "Photographs of Sunil International’s warehouse bays, dock facilities, cargo handling, and premises."
+                  : "Warehouse reference photographs.")}
             </p>
-            {loadError && <p className="gallery-status" role="status">{loadError}</p>}
+            {loadError && (
+              <p className="gallery-status" role="status">
+                {loadError}
+              </p>
+            )}
           </div>
-          {preview && <Link className="btn-link gallery-more" to="/gallery">View the gallery</Link>}
+          {preview && (
+            <Link className="btn-link gallery-more" to="/gallery">
+              <span>View the gallery</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
         </div>
+
         {!preview && (
           <nav className="gallery-categories" aria-label="Gallery categories">
-            <button type="button" aria-pressed={selectedCategory === "All photographs"} onClick={() => setSelectedCategory("All photographs")}>
-              All photographs <span className="gallery-category-count" aria-hidden="true">{photos.length}</span>
+            <button
+              type="button"
+              aria-pressed={selectedCategory === "All photographs"}
+              onClick={() => setSelectedCategory("All photographs")}
+            >
+              All photographs{" "}
+              <span className="gallery-category-count" aria-hidden="true">
+                {photos.length}
+              </span>
             </button>
             {galleryCategories.map((category) => (
-              <button key={category} type="button" aria-pressed={selectedCategory === category} onClick={() => setSelectedCategory(category)}>
-                {category} <span className="gallery-category-count" aria-hidden="true">{categoryCounts.get(category) ?? 0}</span>
+              <button
+                key={category}
+                type="button"
+                aria-pressed={selectedCategory === category}
+                onClick={() => setSelectedCategory(category)}
+              >
+                {category}{" "}
+                <span className="gallery-category-count" aria-hidden="true">
+                  {categoryCounts.get(category) ?? 0}
+                </span>
               </button>
             ))}
           </nav>
         )}
-        {!preview && hasMore && <button className="btn btn--secondary gallery-more" type="button" onClick={() => void loadMore()} disabled={loadingMore}>{loadingMore ? "Loading images…" : "Load more images"}</button>}
-        {visiblePhotos.length ? <div className={`grid gallery-grid${preview ? " gallery-grid--preview" : ""}`}>
-          {visiblePhotos.map((photo, index) => (
-            <ScrollReveal key={photo.id} delay={(index % 6) * 0.045}>
-              <figure className="gallery-photo">
-                <button className="gallery-open" type="button" onClick={() => setActivePhoto(photo)} aria-label={`Open photograph: ${photo.alt}`}>
-                  <ManagedImage
-                    path={photo.storagePath}
-                    src={photo.src}
-                    srcSet={photo.srcSet}
-                    sizes={photo.sizes}
-                    alt={photo.alt}
-                    width={960}
-                    height={720}
-                    loading={preview || index < 6 ? "eager" : "lazy"}
-                    decoding="async"
-                    data-source={hasCompanyPhotos ? "company" : "stand-in"}
-                    data-subject="warehouse"
-                  />
-                </button>
-              </figure>
-            </ScrollReveal>
-          ))}
-        </div> : <p className="gallery-empty" role="status">{hasMore ? "No photographs in this loaded set. Load more images to continue checking this category." : "No published photographs in this category yet."}</p>}
+
+        {!preview && hasMore && (
+          <button
+            className="btn btn--secondary gallery-more"
+            type="button"
+            onClick={() => void loadMore()}
+            disabled={loadingMore}
+          >
+            {loadingMore ? "Loading images…" : "Load more images"}
+          </button>
+        )}
+
+        {visiblePhotos.length ? (
+          <div
+            className={`gallery-grid gallery-asym${preview ? " gallery-grid--preview gallery-asym--preview" : ""}`}
+            data-gsap="stagger-group"
+          >
+            {visiblePhotos.map((photo, index) => {
+              const isLeadSpan = index === 0 || (!preview && index % 7 === 0);
+              const isWideSpan = !preview && index % 7 === 4;
+              return (
+                <figure
+                  key={photo.id}
+                  data-gsap="stagger-item"
+                  className={`gallery-photo${isLeadSpan ? " gallery-photo--lead" : ""}${isWideSpan ? " gallery-photo--wide" : ""}`}
+                >
+                  <button
+                    className="gallery-open"
+                    type="button"
+                    onClick={() => setActivePhoto(photo)}
+                    aria-label={`Open photograph: ${photo.alt}`}
+                  >
+                    <ManagedImage
+                      path={photo.storagePath}
+                      src={photo.src}
+                      fallbackSrc={localFallbackPhotoFor(photo.id || photo.src, index)}
+                      srcSet={photo.srcSet}
+                      sizes={photo.sizes}
+                      alt={photo.alt}
+                      width={960}
+                      height={720}
+                      loading={preview || index < 6 ? "eager" : "lazy"}
+                      decoding="async"
+                      data-source={hasCompanyPhotos ? "company" : "stand-in"}
+                      data-subject="warehouse"
+                    />
+                    <span className="gallery-open__zoom" aria-hidden="true">
+                      <Maximize2 size={15} />
+                    </span>
+                  </button>
+                </figure>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="gallery-empty" role="status">
+            {hasMore
+              ? "No photographs in this loaded set. Load more images to continue checking this category."
+              : "No published photographs in this category yet."}
+          </p>
+        )}
       </div>
+
       <dialog
         className="gallery-lightbox"
         ref={dialogRef}
         aria-labelledby="gallery-lightbox-caption"
         onClose={() => setActivePhoto(null)}
-        onClick={(event) => { if (event.target === event.currentTarget) setActivePhoto(null); }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setActivePhoto(null);
+        }}
       >
         {activePhoto && (
           <div className="gallery-lightbox__content">
-            <button className="btn btn--secondary gallery-lightbox__close" type="button" onClick={() => setActivePhoto(null)}>Close</button>
+            <button
+              className="btn btn--secondary gallery-lightbox__close"
+              type="button"
+              onClick={() => setActivePhoto(null)}
+            >
+              Close
+            </button>
             <ManagedImage
               path={activePhoto.storagePath}
               src={activePhoto.src}
+              fallbackSrc={localFallbackPhotoFor(activePhoto.id || activePhoto.src)}
               srcSet={activePhoto.srcSet}
               sizes="92vw"
               alt={activePhoto.alt}
               width={1280}
               height={960}
             />
-            <p id="gallery-lightbox-caption">{activePhoto.title || activePhoto.alt}{activePhoto.description ? ` — ${activePhoto.description}` : ""}</p>
+            <p id="gallery-lightbox-caption">
+              {activePhoto.title || activePhoto.alt}
+              {activePhoto.description ? ` — ${activePhoto.description}` : ""}
+            </p>
           </div>
         )}
       </dialog>

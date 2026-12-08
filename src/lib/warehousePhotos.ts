@@ -169,10 +169,10 @@ export const companyWarehousePhotos: (WarehousePhoto & { srcSet?: string; sizes?
   {
     id: "si-bulk-soda-ash-fibc",
     src: "/images/warehouse/photo-09.webp",
-    title: "1000 kg Industrial FIBC Bags",
+    title: "1,000 kg Industrial FIBC Bags",
     description: "Heavy-duty dense chemical bulk bags tiered three-high with intact lifting loops.",
     category: "Bulk Cargo Handling",
-    alt: "Stacked 1000 kg white FIBC jumbo bulk bags inside covered storage facility",
+    alt: "Stacked 1,000 kg white FIBC jumbo bulk bags inside covered storage facility",
   },
   {
     id: "si-bulk-paper-bales",
@@ -305,9 +305,45 @@ export interface LiveGalleryAsset {
 
 export const OFFLINE_FALLBACK_PHOTO = "/images/warehouse/photo-00.png";
 
+const LOCAL_STILLS = [
+  "/images/warehouse/photo-00.png",
+  "/frames/stills/still-05.jpg",
+  "/frames/stills/still-03.jpg",
+  "/frames/stills/still-01.jpg",
+  "/frames/stills/still-04.jpg",
+  "/frames/stills/still-02.jpg",
+  "/frames/stills/still-06.jpg",
+] as const;
+
+const PHOTO_FALLBACK_BY_ID: Record<string, string> = {
+  "si-covered-main-hall": "/images/warehouse/photo-00.png",
+  "si-forklift-bay-handling": "/frames/stills/still-03.jpg",
+  "si-crane-cargo-unloading": "/frames/stills/still-02.jpg",
+  "si-dock-bay-1": "/frames/stills/still-01.jpg",
+  "si-bulk-polymer-bays": "/frames/stills/still-05.jpg",
+  "si-ops-office-bay": "/frames/stills/still-06.jpg",
+  "si-covered-bay-north": "/frames/stills/still-05.jpg",
+  "si-covered-high-bay-lighting": "/images/warehouse/photo-00.png",
+  "si-exterior-bay-corridor": "/frames/stills/still-01.jpg",
+  "si-exterior-ramp-entry": "/frames/stills/still-04.jpg",
+};
+
 const LEGACY_SRC_TO_ID = new Map<string, string>(
   companyWarehousePhotos.map((photo) => [photo.src, photo.id]),
 );
+
+export function localFallbackPhotoFor(srcOrId?: string, index = 0): string {
+  if (srcOrId) {
+    if (PHOTO_FALLBACK_BY_ID[srcOrId]) return PHOTO_FALLBACK_BY_ID[srcOrId];
+    const matchedId = LEGACY_SRC_TO_ID.get(srcOrId);
+    if (matchedId && PHOTO_FALLBACK_BY_ID[matchedId]) return PHOTO_FALLBACK_BY_ID[matchedId];
+    if (matchedId) {
+      const idx = companyWarehousePhotos.findIndex((p) => p.id === matchedId);
+      if (idx >= 0) return LOCAL_STILLS[idx % LOCAL_STILLS.length];
+    }
+  }
+  return LOCAL_STILLS[Math.abs(index) % LOCAL_STILLS.length] ?? OFFLINE_FALLBACK_PHOTO;
+}
 
 function mapWithLiveGallery(slide: HeroSlideItem, liveById: Map<string, LiveGalleryAsset>, fallbackList: LiveGalleryAsset[], index: number): HeroSlideItem {
   if (slide.imageStoragePath && !slide.imageUrl) return slide;
@@ -317,7 +353,7 @@ function mapWithLiveGallery(slide: HeroSlideItem, liveById: Map<string, LiveGall
   if (live) {
     return {
       ...slide,
-      imageUrl: live.imageUrl || OFFLINE_FALLBACK_PHOTO,
+      imageUrl: live.imageUrl || localFallbackPhotoFor(matchedId || slide.imageUrl, index),
       imageStoragePath: live.storagePath,
       altText: slide.altText || live.altText || live.title,
     };
@@ -334,17 +370,18 @@ export function pickLiveWarehousePhoto(
   fallbackAlt: string,
   preferImmediateLocalFallback = false,
 ): { src: string; storagePath?: string; alt: string } {
+  const localFallback = localFallbackPhotoFor(preferredId);
   const byId = galleryAssets.find((item) => item.id === preferredId) ?? galleryAssets[0];
   if (byId) {
     return {
-      src: byId.imageUrl || OFFLINE_FALLBACK_PHOTO,
+      src: byId.imageUrl || localFallback,
       storagePath: byId.storagePath,
       alt: byId.altText || byId.title || fallbackAlt,
     };
   }
   const builtIn = companyWarehousePhotos.find((item) => item.id === preferredId);
   return {
-    src: preferImmediateLocalFallback ? OFFLINE_FALLBACK_PHOTO : (builtIn?.src || OFFLINE_FALLBACK_PHOTO),
+    src: preferImmediateLocalFallback ? localFallback : (builtIn?.src || localFallback),
     alt: builtIn?.alt || fallbackAlt,
   };
 }
@@ -376,7 +413,7 @@ export function resolveHeroSlides(
       mapped.imageUrl?.startsWith("/images/warehouse/") &&
       mapped.imageUrl !== OFFLINE_FALLBACK_PHOTO
     ) {
-      return { ...mapped, imageUrl: OFFLINE_FALLBACK_PHOTO };
+      return { ...mapped, imageUrl: localFallbackPhotoFor(mapped.imageUrl, idx) };
     }
     return mapped;
   };

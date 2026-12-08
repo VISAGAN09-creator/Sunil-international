@@ -1,6 +1,11 @@
+import { useRef } from "react";
 import { ArrowRight, Cctv, ClipboardCheck, ShieldCheck, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
-import ScrollReveal from "@/components/ScrollReveal";
+import ManagedImage from "@/components/ManagedImage";
+import { usePublishedGalleryPhotos } from "@/hooks/useGalleryAssets";
+import { useGsapSectionAnimations } from "@/lib/animations";
+import { firebaseConfigured } from "@/lib/firebase";
+import { pickLiveWarehousePhoto } from "@/lib/warehousePhotos";
 
 const protections = [
   { icon: Cctv, title: "CCTV surveillance and burglar alarm", detail: "Continuous premises monitoring across storage bays and entry points." },
@@ -15,54 +20,69 @@ interface SecuritySectionProps {
   showLink?: boolean;
 }
 
-const SecuritySection = ({ showLink = false }: SecuritySectionProps) => (
-  <section className="section infrastructure-section" id="infrastructure" aria-labelledby="infrastructure-h">
-    <div className="wrap infrastructure-split">
-      <ScrollReveal className="infrastructure-copy">
-        <div className="section-head">
-          <span className="section-eyebrow">Infrastructure &amp; safety</span>
-          <h2 id="infrastructure-h">Disciplined premises security and material handling</h2>
-          <p>
-            Trained in-house teams, handling equipment and documented bay controls keep cargo protected throughout its
-            storage cycle.
-          </p>
+const SecuritySection = ({ showLink = false }: SecuritySectionProps) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const galleryAssets = usePublishedGalleryPhotos();
+  const cctvPhoto = pickLiveWarehousePhoto(
+    galleryAssets,
+    "si-covered-high-bay-lighting",
+    "High-bay steel truss warehouse ceiling equipped with LED lighting and CCTV surveillance cameras",
+    firebaseConfigured,
+  );
+
+  useGsapSectionAnimations(sectionRef, [galleryAssets.length]);
+
+  return (
+    <section ref={sectionRef} className="section infrastructure-section" id="infrastructure" aria-labelledby="infrastructure-h">
+      <div className="wrap infrastructure-split">
+        <div className="infrastructure-copy" data-gsap="fade-up">
+          <div className="section-head">
+            <span className="section-eyebrow">Infrastructure &amp; safety</span>
+            <h2 id="infrastructure-h">Disciplined premises security and material handling</h2>
+            <p>
+              Trained in-house teams, handling equipment and documented bay controls keep cargo protected throughout its
+              storage cycle.
+            </p>
+          </div>
+          <ul className="protection-list" data-gsap="stagger-group">
+            {protections.map(({ icon: Icon, title, detail }) => (
+              <li key={title} data-gsap="stagger-item">
+                <span className="icon-badge icon-badge--soft" aria-hidden="true">
+                  <Icon size={19} strokeWidth={1.8} />
+                </span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {showLink && (
+            <Link className="btn-link infrastructure-link" to="/infrastructure">
+              <span>View full infrastructure specifications</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
         </div>
-        <ul className="protection-list">
-          {protections.map(({ icon: Icon, title, detail }) => (
-            <li key={title}>
-              <span className="icon-badge icon-badge--soft" aria-hidden="true">
-                <Icon size={19} strokeWidth={1.8} />
-              </span>
-              <div>
-                <h3>{title}</h3>
-                <p>{detail}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        {showLink && (
-          <Link className="btn-link infrastructure-link" to="/infrastructure">
-            <span>View full infrastructure specifications</span>
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        )}
-      </ScrollReveal>
-      <ScrollReveal className="infrastructure-media" delay={0.08}>
-        <figure className="media-frame">
-          <img
-            src="/images/warehouse/photo-10.webp"
-            width={960}
-            height={720}
-            alt="High-bay steel truss warehouse ceiling equipped with LED lighting and CCTV surveillance cameras"
-            loading="lazy"
-            decoding="async"
-            data-source="company"
-            data-subject="warehouse"
-          />
-        </figure>
-      </ScrollReveal>
-    </div>
-  </section>
-);
+        <div className="infrastructure-media" data-gsap="image-unmask">
+          <figure className="media-frame">
+            <ManagedImage
+              path={cctvPhoto.storagePath}
+              src={cctvPhoto.src}
+              fallbackSrc="/images/warehouse/photo-00.png"
+              width={960}
+              height={720}
+              alt={cctvPhoto.alt}
+              loading="lazy"
+              decoding="async"
+              data-source="company"
+              data-subject="warehouse"
+            />
+          </figure>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 export default SecuritySection;

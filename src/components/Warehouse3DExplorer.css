@@ -1,10 +1,12 @@
-/* Interactive 3D Three.js Warehouse Explorer */
+/* Interactive 3D Warehouse Zone Explorer — Dark Industrial Palette */
 
 .w3d-section {
-  background: linear-gradient(180deg, #0b1f44 0%, #07152e 100%);
-  color: var(--brand-white, #ffffff);
+  background: var(--brand-dark, #101820);
+  color: var(--brand-white, #FFFFFF);
   position: relative;
   overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .w3d-header {
@@ -38,10 +40,10 @@
 
 .w3d-viewport-card {
   position: relative;
-  border-radius: var(--r-xl, 18px);
+  border-radius: var(--r-md, 6px);
   overflow: hidden;
-  border: 1px solid rgba(147, 197, 253, 0.24);
-  background: #07152e;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #101820;
   min-height: 460px;
   display: flex;
   flex-direction: column;
@@ -124,10 +126,10 @@
 }
 
 .w3d-info-card {
-  border-radius: var(--r-lg, 14px);
+  border-radius: var(--r-md, 6px);
   overflow: hidden;
-  background: rgba(19, 44, 92, 0.68);
-  border: 1px solid rgba(147, 197, 253, 0.22);
+  background: var(--brand-dark-2, #171D24);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: grid;
   animation: w3d-fade 240ms ease;
 }
